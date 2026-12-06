@@ -1,0 +1,38 @@
+# File đề bài: Không đưa lên repo
+2026.HW06.*
+
+# Checklist và ghi chú nháp cá nhân: Không nộp
+CHECKLIST.md
+_NOTES.md
+_drafts/
+
+# File phân công của nhóm: Bản chính nằm ở README repo nhóm HW02
+HW06_chon_feature/
+
+# Prompt log: Repo sẽ public lúc nộp, prompt log chỉ có trong file zip nộp Moodle
+prompt_log.md
+prompt_log.pdf
+
+# Thư viện Newman: Cài lại bằng npm ci
+node_modules/
+
+# File tạm của Word / Excel khi đang mở
+~$*
+
+# Video (video demo để trên YouTube)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+
+# File zip nộp Moodle
+*.zip
+*.zip.*
+HW06_submit/
+
+# Python cache của tools/
+__pycache__/
+
+# Git log xuất khi đóng gói (chỉ có trong file nộp)
+git_log.txt
