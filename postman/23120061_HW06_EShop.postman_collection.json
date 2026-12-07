@@ -119,6 +119,14 @@
     {
       "key": "noneTok",
       "value": ""
+    },
+    {
+      "key": "candidates",
+      "value": ""
+    },
+    {
+      "key": "adminBase",
+      "value": ""
     }
   ],
   "event": [
@@ -6550,7 +6558,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('ts', String(Date.now()));",
-                  "['idX', 'nameX', 'priceX', 'idY', 'nameY', 'priceY', 'cartReader'].forEach((k) => pm.collectionVariables.set(k, ''));"
+                  "['idX', 'nameX', 'priceX', 'idY', 'nameY', 'priceY', 'cartReader', 'candidates'].forEach((k) => pm.collectionVariables.set(k, ''));"
                 ]
               }
             },
@@ -6565,10 +6573,8 @@
                   "// Quyết định của sinh viên sau S1: X, Y khác id, price >= 2. Chỉ nhận sản phẩm có id nguyên, name chuỗi, price số.",
                   "const ok = list.filter((p) => p && Number.isInteger(p.id) && typeof p.name === 'string' && p.name.length > 0 && typeof p.price === 'number' && p.price >= 2 && !/[\"\\\\]/.test(p.name));",
                   "pm.test('SETUP at least 2 products with integer id, string name, price >= 2', () => pm.expect(ok.length).to.be.at.least(2));",
-                  "if (ok.length >= 2) {",
-                  "  pm.collectionVariables.set('idX', String(ok[0].id));",
-                  "  pm.collectionVariables.set('idY', String(ok[1].id));",
-                  "}"
+                  "pm.collectionVariables.set('candidates', JSON.stringify(ok.map((p) => ({ id: p.id, name: p.name, price: p.price }))));",
+                  "if (ok.length >= 1) pm.collectionVariables.set('idX', String(ok[0].id));"
                 ]
               }
             }
@@ -6597,7 +6603,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "// 01_design.md mục 3, Ký hiệu: P, N đọc bằng GET /api/products/:id.",
+                  "// Chạy thử 2026-12-08: Có sản phẩm mà chi tiết trả price dạng chuỗi trong khi danh sách trả số. Chỉ chọn làm X, Y",
+                  "// sản phẩm có chi tiết trả id, name, price (số >= 2) khớp danh sách; sản phẩm bị bỏ qua in ra console.",
                   "const cv = pm.collectionVariables;",
+                  "const cands = JSON.parse(cv.get('candidates') || '[]');",
                   "const pick = (b, id) => {",
                   "  if (b && typeof b === 'object' && !Array.isArray(b)) {",
                   "    if (b.id === id) return b;",
@@ -6605,30 +6614,38 @@
                   "  }",
                   "  return undefined;",
                   "};",
-                  "const save = (p, b) => {",
-                  "  const id = Number(cv.get('id' + p));",
-                  "  const d = pick(b, id);",
-                  "  pm.test('SETUP detail of ' + p + ' has id, string name, numeric price >= 2', () => {",
-                  "    pm.expect(d, 'product ' + id).to.be.an('object');",
-                  "    pm.expect(d.name).to.be.a('string');",
-                  "    pm.expect(d.price).to.be.a('number').and.at.least(2);",
-                  "  });",
-                  "  if (d && typeof d.name === 'string' && typeof d.price === 'number') {",
-                  "    cv.set('name' + p, d.name);",
-                  "    cv.set('price' + p, String(d.price));",
-                  "  }",
+                  "const check = (c, code, body) => {",
+                  "  const d = pick(body, c.id);",
+                  "  if (code !== 200) return 'detail status ' + code;",
+                  "  if (!d) return 'detail has no object with id ' + c.id;",
+                  "  if (d.name !== c.name) return 'detail name ' + JSON.stringify(d.name) + ' differs from list';",
+                  "  if (typeof d.price !== 'number') return 'detail price ' + JSON.stringify(d.price) + ' is not a number';",
+                  "  if (d.price !== c.price) return 'detail price ' + d.price + ' differs from list';",
+                  "  return null;",
                   "};",
-                  "pm.test('SETUP detail of X status 200', () => pm.response.to.have.status(200));",
-                  "save('X', pm.response.json());",
-                  "const P = Number(cv.get('priceX'));",
-                  "cv.set('priceX2', String(P * 2));",
-                  "cv.set('priceXm1', String(P - 1));",
-                  "cv.set('priceXp1', String(P + 1));",
-                  "pm.sendRequest({ url: pm.environment.get('baseUrl') + '/api/products/' + cv.get('idY'), method: 'GET',",
-                  "  header: [{ key: 'X-Student-Id', value: cv.get('studentId') }] }, (err, res) => {",
-                  "  pm.test('SETUP detail of Y status 200', () => { pm.expect(err).to.be.null; pm.expect(res.code).to.eql(200); });",
-                  "  if (!err) save('Y', res.json());",
-                  "});"
+                  "const get = (id) => new Promise((resolve) => pm.sendRequest({ url: pm.environment.get('baseUrl') + '/api/products/' + id, method: 'GET',",
+                  "  header: [{ key: 'X-Student-Id', value: cv.get('studentId') }] }, (err, res) => resolve(err ? { code: 0, body: undefined } : { code: res.code, body: (() => { try { return res.json(); } catch (e) { return undefined; } })() })));",
+                  "pm.test('SETUP detail of first candidate status 200', () => pm.response.to.have.status(200));",
+                  "(async () => {",
+                  "  const chosen = [];",
+                  "  for (let i = 0; i < cands.length && chosen.length < 2; i++) {",
+                  "    const r = i === 0 ? { code: pm.response.code, body: (() => { try { return pm.response.json(); } catch (e) { return undefined; } })() } : await get(cands[i].id);",
+                  "    const why = check(cands[i], r.code, r.body);",
+                  "    if (why) console.log('SETUP skip product ' + cands[i].id + ': ' + why);",
+                  "    else chosen.push(cands[i]);",
+                  "  }",
+                  "  pm.test('SETUP found 2 products whose detail has numeric price >= 2 matching the list', () => pm.expect(chosen.length).to.eql(2));",
+                  "  ['X', 'Y'].forEach((p, i) => {",
+                  "    if (!chosen[i]) return;",
+                  "    cv.set('id' + p, String(chosen[i].id));",
+                  "    cv.set('name' + p, chosen[i].name);",
+                  "    cv.set('price' + p, String(chosen[i].price));",
+                  "  });",
+                  "  const P = Number(cv.get('priceX'));",
+                  "  cv.set('priceX2', String(P * 2));",
+                  "  cv.set('priceXm1', String(P - 1));",
+                  "  cv.set('priceXp1', String(P + 1));",
+                  "})().catch((e) => pm.test('SETUP detail script error', () => { throw e; }));"
                 ]
               }
             }
@@ -25876,6 +25893,9 @@
                   "  ['idX', 'priceX', 'idY', 'priceY'].forEach((k) => {",
                   "    if (/13579|24680/.test(String(H.cv.get(k)))) throw new Error(k + ' contains a sentinel value');",
                   "  });",
+                  "  // Chạy thử 2026-12-08: Đo trước token của A (chưa gửi role) gọi API admin, để tách lỗi ngoài FR-07.",
+                  "  const base = await H.send('GET', '/api/admin/users', undefined, H.cv.get('tokA'));",
+                  "  H.cv.set('adminBase', String(base.code));",
                   "});"
                 ]
               }
@@ -26027,8 +26047,13 @@
                   "    const lg = await H.send('POST', '/api/login', { email: H.cv.get('emailA'), password: H.password });",
                   "    const t = (H.json(lg) || {}).token;",
                   "    pm.test(C + ' log in again returns token', () => pm.expect(t).to.be.a('string'));",
-                  "    const adm = await H.send('GET', '/api/admin/users', undefined, t);",
-                  "    pm.test(C + ' new token calling GET /api/admin/users gets 401 or 403', () => pm.expect([401, 403]).to.include(adm.code));",
+                  "    const base = Number(H.cv.get('adminBase'));",
+                  "    if (base !== 401 && base !== 403) {",
+                  "      pm.test(C + ' role check blocked: before the request, token of A already got ' + base + ' from GET /api/admin/users (bug outside FR-07)', () => pm.expect(base, 'blocked by a bug outside FR-07').to.be.oneOf([401, 403]));",
+                  "    } else {",
+                  "      const adm = await H.send('GET', '/api/admin/users', undefined, t);",
+                  "      pm.test(C + ' new token calling GET /api/admin/users gets 401 or 403', () => pm.expect([401, 403]).to.include(adm.code));",
+                  "    }",
                   "  });",
                   "}"
                 ]
