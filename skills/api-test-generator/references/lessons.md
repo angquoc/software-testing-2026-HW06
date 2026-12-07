@@ -111,3 +111,5 @@ Kinh nghiệm chung, dùng để tự rà; chưa kiểm chứng trên hệ thố
 Ghi sau audit mỗi feature. Mỗi dòng: `L-nn` (ngày, feature): Bài học chung. Áp dụng ở bước nào.
 
 - `L-01` (2026-12-07, FR-01): Khi kiểm tra tác dụng phụ qua API đọc dữ liệu mà đặc tả không định nghĩa cấu trúc response, không chỉ dựa vào tên trường suy đoán (dễ gây pass rỗng khi kiểm phủ định); cần ưu tiên kiểm tra hành vi hoặc phân quyền trực tiếp (như gọi API bị cấm bằng token mới) hoặc xác nhận sự tồn tại của tên trường trên bản ghi mẫu có sẵn trước khi assert. Áp dụng ở: S1, S2, S3 (cột kết quả mong đợi có tác dụng phụ), S5, `postman`.
+- `L-02` (2026-12-07, FR-07): Mọi request có body JSON phải ghi rõ header `Content-Type: application/json`, cả ở request chính lẫn request tiền điều kiện (đăng ký, đăng nhập, tạo dữ liệu). Không chỉ ghi ở các ca có body đặc biệt. Áp dụng ở: S2 (tiền điều kiện), S5, `postman`.
+- `L-03` (2026-12-07, FR-07): Kiểm phủ định ("không có X", "không thấy dữ liệu của người khác") chỉ có nghĩa khi cùng lần đọc đó đã khẳng định thấy một dữ liệu khác. Vì vậy, cho đối tượng được đọc có sẵn một mục đã biết, không để nó rỗng. Áp dụng ở: S1, S3, S5.
