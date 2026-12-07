@@ -2,7 +2,7 @@
 
 Đi qua checklist của bước trước khi giao. Mục "Rút từ lần làm thật" ghi điều đã gặp thật khi audit một feature (kèm ngày, feature). Các mục khác là kinh nghiệm chung về API testing, **chưa** kiểm chứng trên hệ thống đang test.
 
-Theo quyết định G6: Mục "Rút từ lần làm thật" chỉ ghi bài học **chung** (áp dụng được cho API khác), không ghi bug, mã lỗi hay tên trường cụ thể của hệ thống. Mỗi bài học có mã `L-nn`; đầu file `ai_raw/` ghi các mã đã có lúc sinh.
+Theo quyết định G6: Mục "Rút từ lần làm thật" chỉ ghi bài học **chung** (áp dụng được cho API khác), không ghi bug, mã lỗi hay tên trường cụ thể của hệ thống. Mỗi bài học có mã `L-nn`; đầu file `ai_raw/` ghi các mã đã có lúc sinh, lấy bằng lệnh ở `SKILL.md` (vòng lặp, bước 1) chạy ngay trước khi viết.
 
 ## Checklist theo bước
 

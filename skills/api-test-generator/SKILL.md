@@ -50,7 +50,7 @@ Skill viết trước khi làm bài (HW06, EShop) từ đề bài, slide S04 Dom
    | Có test fail do hệ thống sai đặc tả chưa có issue | `bugs` |
 
 4. **Bắt đầu từ giữa chừng:** Rà các file đã có theo `references/rules.md` mục 11, báo những gì thiếu. **Không tự viết lại**; chờ sinh viên quyết định.
-5. **Nạp tài liệu:** Luôn đọc `references/rules.md` và `references/lessons.md`; đọc `references/step-<bước>.md` của bước sắp làm; bước `postman`, `run` đọc thêm `references/postman-patterns.md`.
+5. **Nạp tài liệu:** Luôn đọc `references/rules.md` và `references/lessons.md` (đọc lại `lessons.md` trước **mỗi** bước, xem bước 1 của vòng lặp); đọc `references/step-<bước>.md` của bước sắp làm; bước `postman`, `run` đọc thêm `references/postman-patterns.md`.
 
 ## Quy tắc cứng
 
@@ -73,7 +73,7 @@ Chi tiết ở `references/rules.md`. Tóm tắt:
 
 **Pha A: Chuẩn bị**
 
-1. Đọc bản AI của các bước trước trong feature này (và `01_design.md` nếu đã có) cùng mục "Rút từ lần làm thật" của `references/lessons.md`.
+1. Đọc bản AI của các bước trước trong feature này (và `01_design.md` nếu đã có). Đọc lại `references/lessons.md` từ ổ đĩa, kể cả khi đã đọc trước đó trong phiên: Skill có thể được thêm bài học giữa chừng (sau audit của feature khác). Ngay trước khi viết, chạy `grep -n "L-[0-9][0-9]" <skill>/references/lessons.md` và chép các mã tìm được vào dòng "Bài học đã có lúc sinh" của header; áp các bài học đó khi viết.
 2. Xem mục "Hỏi trước khi viết" của `references/step-<bước>.md`. Quyết định nào ảnh hưởng tới cấu trúc cả bản thì **hỏi trước khi viết**, vì `ai_raw/` không sửa được sau khi giao.
 
 **Pha B: Viết bản AI**

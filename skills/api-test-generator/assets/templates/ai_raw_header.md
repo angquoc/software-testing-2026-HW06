@@ -5,7 +5,7 @@
 - Thời gian tạo: <YYYY-MM-DD HH:MM> (<múi giờ>, lấy từ lệnh shell)
 - Công cụ: <Tên công cụ và model>
 - Căn cứ: <File đã đọc, ví dụ `api_specification.md` mục ..., SRS mục ..., `ai_raw/s0_spec.md`>
-- Bài học đã có lúc sinh (G6): <Mã L-nn trong lessons.md mục "Rút từ lần làm thật"; chưa có thì ghi "Không">
+- Bài học đã có lúc sinh (G6): <Mã L-nn theo lệnh `grep -n "L-[0-9][0-9]" references/lessons.md` chạy ngay trước khi viết, không theo trí nhớ của phiên; lệnh không ra dòng nào thì ghi "Không">
 - Đã sửa trước khi giao: <Chỉ lỗi phát hiện bằng check_tc.py hoặc đọc lại, ghi rõ; không có thì ghi "Không">
 
 <!-- Chỉ dùng cho bản viết lại `_vN`, xóa nếu là bản đầu -->

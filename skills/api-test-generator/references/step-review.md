@@ -8,6 +8,7 @@ Sinh viên quyết định mọi sửa đổi. AI soạn file theo quyết đị
 
 - Bản AI S0 đến S5 đã commit (`git log -1 -- <api>/ai_raw/`). Chưa thì dừng, đưa lệnh commit.
 - Sinh viên đã đọc bản AI và có danh sách sửa (sinh viên nói, hoặc ghi chú trong tin nhắn). AI không tự quyết sửa.
+- Đọc lại `references/lessons.md`. Bài học `L-nn` nào chưa có trong dòng "Bài học đã có lúc sinh" của bản AI (bài học thêm sau khi sinh) thì rà bản AI theo bài học đó, báo sinh viên chỗ vi phạm. Sinh viên đồng ý sửa thì ghi vào bảng thay đổi (cột Căn cứ ghi mã `L-nn`); `ai_raw/` giữ nguyên.
 
 ## Nội dung
 
