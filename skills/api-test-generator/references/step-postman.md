@@ -10,7 +10,7 @@ Bộ test case đưa vào collection = test case ở `ai_raw/s5_testcases.md` c�
 
 ## Đọc
 
-Bộ test case cuối, `01_design.md` (schema `SC`, tiền điều kiện của S2), ảnh `survey/` (tên trường thật để viết script, ví dụ trường chứa token), collection hiện có của dự án (feature trước đã làm), lessons.
+Bộ test case cuối, `01_design.md` (schema `SC`, tiền điều kiện của S2), mục "Ghi chú cho bước `postman`" của `02_audit.md` (nếu có), ảnh `survey/` (tên trường thật để viết script, ví dụ trường chứa token), collection hiện có của dự án (feature trước đã làm), lessons.
 
 ## Hỏi trước khi viết
 

@@ -37,3 +37,7 @@ Kiểm bằng: check_tc.py audit <api>
 
 | Nhóm lỗi | Số test case | Ví dụ (mã) |
 |---|---|---|
+
+## 5. Ghi chú cho bước `postman`
+
+<!-- Điều bước postman phải làm mà không đổi nhãn: Lỗi gõ, thứ tự chạy, assertion phụ. Không có thì ghi "Không có". -->

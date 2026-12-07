@@ -110,4 +110,4 @@ Kinh nghiệm chung, dùng để tự rà; chưa kiểm chứng trên hệ thố
 
 Ghi sau audit mỗi feature. Mỗi dòng: `L-nn` (ngày, feature): Bài học chung. Áp dụng ở bước nào.
 
-(Chưa có.)
+- `L-01` (2026-12-07, FR-01): Khi kiểm tra tác dụng phụ qua API đọc dữ liệu mà đặc tả không định nghĩa cấu trúc response, không chỉ dựa vào tên trường suy đoán (dễ gây pass rỗng khi kiểm phủ định); cần ưu tiên kiểm tra hành vi hoặc phân quyền trực tiếp (như gọi API bị cấm bằng token mới) hoặc xác nhận sự tồn tại của tên trường trên bản ghi mẫu có sẵn trước khi assert. Áp dụng ở: S1, S2, S3 (cột kết quả mong đợi có tác dụng phụ), S5, `postman`.

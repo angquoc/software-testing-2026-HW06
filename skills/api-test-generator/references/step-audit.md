@@ -23,6 +23,7 @@ Người đề xuất nhãn **không** phải phiên đã sinh test case (để 
 
 - Điền "SV chốt" mọi dòng. Đổi nhãn so với đề xuất thì ghi lý do.
 - Có thể sửa bản sửa.
+- Điều cần làm ở bước `postman` mà không đổi nhãn (lỗi gõ, thứ tự chạy, assertion phụ) ghi ở mục "Ghi chú cho bước `postman`" cuối file.
 
 ## Cuối file
 
