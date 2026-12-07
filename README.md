@@ -19,7 +19,9 @@ Repo: https://github.com/angquoc/software-testing-2026-HW06
 | `reports/newman/` | Newman HTML report |
 | `ci/` | CI/CD report, ảnh và link 2 lần chạy mẫu |
 | `generator/` | Thiết kế AI test generator: Sơ đồ tự vẽ, pseudocode |
+| `testcases/` | Excel test case và test summary |
 | `bugs/` | Bug report, liên kết tới GitHub Issues của nhóm, ảnh trang Issues |
+| `WORKFLOW.md` | Quy trình làm bài: Nguồn được đọc, các bước của một API, review, Postman, môi trường, commit |
 | `forms/` | [AI-02] Audit Report, [AI-03] Disclosure, [AI-05] Privacy Checklist |
 | `tools/` | Script hỗ trợ (xuất prompt log, xuất PDF, đóng gói) |
 | `git_log.txt` | Git commit log (chỉ có trong file nộp) |

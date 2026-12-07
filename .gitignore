@@ -36,3 +36,6 @@ __pycache__/
 
 # Git log xuất khi đóng gói (chỉ có trong file nộp)
 git_log.txt
+
+# Chạy thử Newman của AI (không phải kết quả chính thức)
+_try/
