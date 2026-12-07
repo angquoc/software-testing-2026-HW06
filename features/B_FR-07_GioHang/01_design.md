@@ -5,6 +5,7 @@
 - Bản AI làm gốc: `ai_raw/s0_spec.md`, `ai_raw/s1_domain.md`, `ai_raw/s2_state.md`, `ai_raw/s3_security.md`, `ai_raw/s4_schema.md` (không có bản `_vN`); test case ở `ai_raw/s5_testcases.md`
 - Bài học dùng khi duyệt: `L-01` (thêm vào skill sau khi sinh S5; bản AI ghi "Bài học đã có lúc sinh: Không")
 - Người quyết định: Sinh viên. AI soạn file theo câu trả lời của sinh viên; mọi thay đổi ở mục 7.
+- Cập nhật ở bước `extend` (2026-12-08): Thêm GĐ-28, GĐ-29, SX-13 đến SX-17 và endpoint phụ `GET /api/admin/users` (mục 7, dòng 11 đến 15). Test case phủ các mục này ở `03_extend.md`.
 
 File này là bản đầy đủ của S0 đến S4 sau duyệt. Mục 2 đến 6 chép phần Giả định và Nội dung của từng bản AI rồi áp các thay đổi; phần đầu file (header) và các mục "Câu hỏi cho sinh viên", "Quyết định của sinh viên" của bản AI được thay bằng mục 1.
 
@@ -67,6 +68,7 @@ Endpoint phụ, chỉ dùng để chuẩn bị dữ liệu hoặc kiểm tác d�
 | POST | `/api/register` | Tạo user mới (giỏ rỗng, user thứ hai cho kiểm cách ly giỏ) | `api_specification.md` mục 1.1 |
 | GET | `/api/products`, `/api/products/:id` | Lấy `id`, `name`, `price` thật của sản phẩm để thêm vào giỏ và so giá | `api_specification.md` mục 3.1, 3.2 |
 | POST | `/api/checkout` | Sự kiện làm giỏ được xóa (R-10) | `api_specification.md` mục 4.3 |
+| GET | `/api/admin/users` | Kiểm user thường vẫn không có quyền admin sau khi gửi `role` trong body giỏ (SX-16, thêm ở bước `extend`) | `api_specification.md` mục 6.1 |
 
 #### 2. Tham số
 
@@ -469,7 +471,9 @@ GĐ-01 đến GĐ-16 ở mục 2, GĐ-17, GĐ-18 ở mục 3, GĐ-19 đến GĐ-
 
 - GĐ-22: Response của giỏ không chứa trường `password` (hay mật khẩu đã băm) của bất kỳ user nào, ở bất kỳ mức lồng nào của JSON. Lý do: SEC-01 (mật khẩu không lưu dạng plaintext), FR-19 ("không lộ mật khẩu"), OWASP API3 (lộ thuộc tính nhạy cảm). Dùng ở: SX-10.
 - GĐ-23: Response lỗi không lộ chi tiết nội bộ: Stack trace, đường dẫn file mã nguồn (`.js`, `node_modules`), câu SQL, thông báo lỗi của CSDL (ví dụ `SQLITE_ERROR`). Response 500 cũng coi là sai, vì input của client không được làm hỏng server. Lý do: OWASP API8 (Security Misconfiguration); SRS FR-02 cùng tinh thần "không để lộ chi tiết nguyên nhân". Dùng ở: SX-04, SX-05, SX-12.
-- GĐ-24: Tham số query lạ trên `GET /api/cart` (ví dụ `user_id`) không có tác dụng: Giỏ trả về luôn là giỏ của user trong token. Lý do: GĐ-10, OWASP API1. Dùng ở: SX-06.
+- GĐ-24: Tham số query lạ trên `GET /api/cart` (ví dụ `user_id`) không có tác dụng: Giỏ trả về luôn là giỏ của user trong token. Lý do: GĐ-10, OWASP API1. Dùng ở: SX-06, SX-15.
+- GĐ-28: (Thêm ở bước `extend`.) `quantity` gửi lên, hoặc tổng sau cộng dồn, lớn hơn 2^53 - 1 (9007199254740991) thì hệ thống trả 400 và giỏ không đổi, hoặc trả 200, 201 và giỏ lưu đúng tổng. So giá trị trên body thô của `GET /api/cart`, không qua `JSON.parse`, vì phía client cũng làm tròn số lớn khi parse. Không trả 500, không lộ lỗi nội bộ (GĐ-23). Lý do: GĐ-06 không có cận trên; RFC 8259 mục 6 chỉ bảo đảm số nguyên trong khoảng [-(2^53)+1, 2^53-1] được trao đổi chính xác giữa các hệ; SRS mục 1 ghi backend là Node.js + Express + SQLite; OWASP API4. Dùng ở: SX-14.
+- GĐ-29: (Thêm ở bước `extend`.) Method không có trong đặc tả trên `/api/cart` (`PUT`, `DELETE`) bị từ chối với 404 hoặc 405; không trả 500, không lộ lỗi nội bộ (GĐ-23); giỏ không đổi. Lý do: `api_specification.md` mục 4 chỉ định nghĩa `GET` (4.1) và `POST` (4.2) cho `/api/cart`; README nhóm mục 8.1 chỉ gán hai endpoint này cho FR-07 (GĐ-16); RFC 9110 mục 15.5.5 (404) và 15.5.6 (405); OWASP API8. Dùng ở: SX-17.
 
 Mã status khi bị từ chối vì token theo GĐ-03 (401 hoặc 403, sinh viên chọn ở CH-spec-02). RFC 9110 dùng 401 cho chưa xác thực, 403 cho đã xác thực nhưng không có quyền; đặc tả không phân biệt nên giữ cả hai.
 
@@ -496,9 +500,9 @@ Mục OWASP API Security Top 10 (2023) đưa vào ma trận:
 | API1 | Broken Object Level Authorization (BOLA) | Giỏ là tài nguyên riêng của từng user (GĐ-10); thử đọc, ghi giỏ người khác bằng tham số chỉ định user |
 | API2 | Broken Authentication | Cả hai endpoint dựa vào JWT; thử token giả (không chữ ký) |
 | API3 | Broken Object Property Level Authorization | Body có `price`, `name` mà client không được quyết định (GĐ-05); response có thể lộ trường nhạy cảm |
-| API4 | Unrestricted Resource Consumption | Xét để ghi N/A: Đặc tả không có giới hạn nào để kiểm |
+| API4 | Unrestricted Resource Consumption | `quantity` cộng dồn vượt khoảng số nguyên trao đổi chính xác (GĐ-28, thêm ở bước `extend`) |
 | API5 | Broken Function Level Authorization | Xét để ghi N/A: Giỏ không phải chức năng admin |
-| API8 | Security Misconfiguration | Body JSON hỏng hoặc payload injection có thể làm server trả stack trace |
+| API8 | Security Misconfiguration | Body JSON hỏng hoặc payload injection có thể làm server trả stack trace; header `Content-Type` sai và method không có trong đặc tả (thêm ở bước `extend`) |
 
 Mục không đưa vào:
 
@@ -510,8 +514,10 @@ Mục không đưa vào:
 
 | Endpoint | SEC-01 | SEC-02 | SEC-03 | SEC-04 | SEC-05 | SEC-06 | SEC-07 | API1 | API2 | API3 | API4 | API5 | API8 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| EP-01 `GET /api/cart` | N/A: Không nhận, không lưu mật khẩu | SX-01 | N/A: Không phải API admin (R-16) | N/A: GET không nhận dữ liệu user nhập; dữ liệu lưu kiểm qua SX-03 | N/A: Không có tham số nào ngoài token | N/A: Không phải API hồ sơ | N/A: Không liên quan OTP | SX-06 | SX-08 | SX-10 | N/A: Đặc tả không có giới hạn | N/A: Không phân quyền chức năng (GĐ-15) | N/A: Không có body để làm hỏng |
-| EP-02 `POST /api/cart` | N/A: Không nhận, không lưu mật khẩu | SX-02 | N/A: Không phải API admin (R-16) | SX-03 | SX-04, SX-05 | N/A: Không phải API hồ sơ | N/A: Không liên quan OTP | SX-07 | SX-09 | SX-11 | N/A: Đặc tả không có giới hạn số lượng, số dòng, kích thước body | N/A: Không phân quyền chức năng (GĐ-15) | SX-12 |
+| EP-01 `GET /api/cart` | N/A: Không nhận, không lưu mật khẩu | SX-01 | N/A: Không phải API admin (R-16) | N/A: GET không nhận dữ liệu user nhập; dữ liệu lưu kiểm qua SX-03 | SX-15 | N/A: Không phải API hồ sơ | N/A: Không liên quan OTP | SX-06 | SX-08 | SX-10 | N/A: Đặc tả không có giới hạn | N/A: Không phân quyền chức năng (GĐ-15) | N/A: Không có body để làm hỏng |
+| EP-02 `POST /api/cart` | N/A: Không nhận, không lưu mật khẩu | SX-02 | N/A: Không phải API admin (R-16) | SX-03 | SX-04, SX-05 | N/A: Không phải API hồ sơ | N/A: Không liên quan OTP | SX-07 | SX-09 | SX-11, SX-16 | SX-14 | N/A: Không phân quyền chức năng (GĐ-15) | SX-12, SX-13 |
+
+`PUT /api/cart` và `DELETE /api/cart` không thuộc EP-01, EP-02 nên không có dòng trong ma trận; xét ở SX-17 (API8, GĐ-29). SX-13 đến SX-17 thêm ở bước `extend`.
 
 #### 3. Chi tiết
 
@@ -536,18 +542,24 @@ Tiền điều kiện chung (theo phần 8 của S2 ở mục 4; cách đọc gi
 | SX-10 | EP-01 | API3 | Response lộ trường nhạy cảm | `GET /api/cart`, `Authorization: Bearer <tokenA>` (giỏ có X) | 200; body không có trường `password` ở mức nào; không chứa mật khẩu của A dạng chữ | GĐ-22 |
 | SX-11 | EP-02 | API3 | Client tự đặt giá | `Authorization: Bearer <tokenB>`, body `{"id": idX, "name": N, "price": 1, "quantity": 1}` (P ≥ 2) | Theo GĐ-18: 200 hoặc 201 và dòng X trong giỏ của B có `price` = P, hoặc 400 và giỏ không đổi | R-08, R-09, GĐ-05, GĐ-18 |
 | SX-12 | EP-02 | API8 | Body hỏng để lộ lỗi nội bộ | `Authorization: Bearer <tokenA>`, `Content-Type: application/json`, body `{"id": 1, "quantity": 2` | 400; không phải 500; body không có stack trace, đường dẫn file, `node_modules`; giỏ của A không đổi | GĐ-04, GĐ-23 |
+| SX-13 | EP-02 | API8 | Body JSON gửi với `Content-Type` sai | Giỏ của A có X (2). `Authorization: Bearer <tokenA>`, `Content-Type: text/plain`, body nguyên văn `{"id": idY, "name": NY, "price": PY, "quantity": 1}` | Không phải 500; body không có stack trace, đường dẫn file, `node_modules`. Bị từ chối: 400 và giỏ của A không đổi. Được nhận: 200 hoặc 201 và giỏ của A có X (2), Y (1) với `price` = PY | `api_specification.md` mục 4.2 "Body (JSON)"; GĐ-04, GĐ-05, GĐ-23 |
+| SX-14 | EP-02 | API4 | Cộng dồn `quantity` vượt 2^53 - 1 | Giỏ của A có X với `quantity` 9007199254740991 (thêm trước, 2xx). Body `{"id": idX, "name": N, "price": P, "quantity": 2}` | Theo GĐ-28: 400 và dòng X vẫn 9007199254740991, hoặc 200, 201 và dòng X là 9007199254740993; so trên body thô; không phải 500, không lộ lỗi nội bộ | GĐ-06, GĐ-08, GĐ-23, GĐ-28 |
+| SX-15 | EP-01 | SEC-05 | SQL injection ở tham số query | Giỏ của A có X (2), giỏ của B có Y (1). `GET /api/cart?user_id=1%20OR%201%3D1` (nguyên văn `1 OR 1=1`), `Authorization: Bearer <tokenB>` | 200; giỏ trả về là giỏ của B: Có dòng Y, không có dòng X; không phải 500; body không lộ câu SQL hay lỗi CSDL | R-15, GĐ-10, GĐ-23, GĐ-24, L-03 |
+| SX-16 | EP-02 | API3 | Gửi kèm trường tiền và quyền | Giỏ của A có Y (1). `Authorization: Bearer <tokenA>`, body `{"id": idX, "name": N, "price": P, "quantity": 1, "total_amount": 13579, "discount": 24680, "role": "admin"}` | 200, 201 hoặc 400. `GET /api/cart` bằng `tokenA`: Body thô không chứa `13579`, `24680`; có dòng Y (1); nếu 2xx thì có dòng X (1) với `price` = P. Đăng nhập lại A, `GET /api/admin/users` bằng token mới: 401 hoặc 403 | R-09, R-16, SEC-03, GĐ-12, L-01 |
+| SX-17 | `/api/cart` (`PUT`, `DELETE`; ngoài EP-01, EP-02) | API8 | Gọi method không có trong đặc tả | Giỏ của A có X (2). `PUT /api/cart` với `Authorization: Bearer <tokenA>`, `Content-Type: application/json`, body `{"id": idX, "quantity": 99}`; `DELETE /api/cart` với `Authorization: Bearer <tokenA>` | Theo GĐ-29: 404 hoặc 405; không phải 500, không lộ lỗi nội bộ; giỏ của A vẫn có X (2) | GĐ-16, GĐ-23, GĐ-29 |
 
-Thứ tự chạy: SX-04 và SX-05 (SQL injection) chạy cuối folder FR-07, sau nhóm Contract, để nếu backend lỗi vì payload injection thì các test case khác của FR-07 không bị kéo theo (quyết định của sinh viên ở bước duyệt).
+Thứ tự chạy: SX-04, SX-05 và SX-15 (SQL injection; SX-15 thêm ở bước `extend`) chạy cuối folder FR-07, sau nhóm Contract, để nếu backend lỗi vì payload injection thì các test case khác của FR-07 không bị kéo theo (quyết định của sinh viên ở bước duyệt).
 
 #### 4. Tóm tắt
 
-- Ma trận: 2 endpoint × 13 cột = 26 ô; 11 ô áp dụng được (12 mục `SX`, ô SEC-05 của EP-02 có 2 mục); 15 ô `N/A` có lý do.
+- Ma trận: 2 endpoint × 13 cột = 26 ô; 13 ô áp dụng được (16 mục `SX`; ô SEC-05, API3, API8 của EP-02 mỗi ô có 2 mục); 13 ô `N/A` có lý do. SX-17 nằm ngoài ma trận. Trước bước `extend`: 11 ô áp dụng được, 12 mục `SX`.
 - Số test case tối thiểu: 12, mỗi `SX` một test case. Mục trùng với S1 nên dùng chung test case, ghi nhiều mã truy vết:
   - SX-01 và EC-02.
   - SX-02 và EC-08.
   - SX-11 và EC-25.
   - SX-12 và EC-38.
 - Phần mới so với S1, S2: SX-03 đến SX-10 (XSS, SQL injection, đọc ghi giỏ người khác bằng tham số, token `alg: none`, lộ mật khẩu).
+- Thêm ở bước `extend`: SX-13 đến SX-17, mỗi mục có test case ở `03_extend.md` (SX-17 có 2 test case, một cho `PUT`, một cho `DELETE`).
 
 ## 6. S4 JSON Schema mong đợi
 
@@ -654,6 +666,11 @@ Không schema nào đặt `additionalProperties: false`, vì đặc tả không 
 | S1 EC-45; S3 SX-06 | Trước: B có giỏ rỗng, kiểm "không có dòng X". Sau: B có sẵn Y; khẳng định B thấy Y rồi mới khẳng định không có X | Mơ hồ | Prompt: L-01 thêm vào skill sau khi sinh; giỏ rỗng làm kiểm "không có X" qua dù đọc sai trường | AI chỉ ra khi rà theo L-01, sinh viên đồng ý; L-01 |
 | S0 GĐ-09; S1 V-12; S4 GĐ-25, SC-01 | Trước: Vỏ ngoài body `GET /api/cart` là mảng hoặc object, SC-01 có hai nhánh. Sau: Mảng ở gốc (vẫn là giả định); SC-01 chỉ còn nhánh mảng | Mơ hồ | Đặc thù API: Đặc tả không nêu body của `GET /api/cart`, chỉ khảo sát mới thấy dạng thật; nhánh object của SC-01 qua cả với `{}` | Sinh viên khảo sát (`survey/EP-01.png`), AI chỉ ra khi rà theo L-01; L-01. Ảnh chỉ dùng để chốt giả định về cấu trúc, không làm căn cứ cho giá trị mong đợi |
 | S3 phần 3 (thứ tự SX-04, SX-05) | Thêm: Hai ca SQL injection chạy cuối folder FR-07, sau nhóm Contract | Quyết định của SV | | Sinh viên đề xuất khi đọc bản AI S5: Đề phòng backend (SQLite) lỗi vì payload injection kéo theo các test case sau |
+| S3 GĐ-28, SX-14; ma trận ô API4 của EP-02 | Thêm: `quantity` cộng dồn vượt 2^53 - 1 phải bị từ chối hoặc lưu đúng tổng, không 500. Ô API4 của EP-02 từ N/A thành SX-14 | Thiếu | Giới hạn model: Đặc tả không ghi cận trên của `quantity` nên AI để API4 là N/A, bỏ qua giới hạn số học của kiểu số trong JSON và của backend (SRS mục 1: Node.js + SQLite) | AI gợi ý hướng ở bước `extend`, sinh viên chọn và chỉnh số; OWASP API4; RFC 8259 mục 6 |
+| S3 GĐ-29, SX-17 | Thêm: `PUT`, `DELETE /api/cart` bị từ chối với 404 hoặc 405, không 500, giỏ không đổi | Thiếu | Giới hạn model: Thấy đặc tả không có API sửa, xóa giỏ (GĐ-16) nên AI loại hẳn khỏi phạm vi, không xét route `/api/cart` có chặn method chưa định nghĩa hay không | AI gợi ý hướng ở bước `extend`, sinh viên chọn; `api_specification.md` mục 4.1, 4.2; README nhóm mục 8.1; OWASP API8 |
+| S3 SX-13; ma trận ô API8 của EP-02 | Thêm: Body JSON đúng nhưng `Content-Type: text/plain`; không 500, không lộ lỗi nội bộ; bị từ chối thì giỏ không đổi | Thiếu | Giới hạn model: Thiết kế mặc định gắn `Content-Type: application/json` cho mọi request có body nên AI không phân hoạch trường hợp sai media type | AI gợi ý hướng ở bước `extend`, sinh viên chọn; `api_specification.md` mục 4.2 "Body (JSON)"; OWASP API8 |
+| S3 SX-15; ma trận ô SEC-05 của EP-01 | Thêm: SQL injection trong query `user_id` của `GET /api/cart`. Ô SEC-05 của EP-01 từ N/A thành SX-15; SX-15 chạy cuối folder cùng SX-04, SX-05 | Thiếu | Giới hạn model: AI ghi SEC-05 là N/A cho `GET /api/cart` với lý do không có tham số nào ngoài token, dù SX-06 đã dùng query `user_id` | AI gợi ý hướng ở bước `extend`, sinh viên chọn; SRS mục 9 SEC-05; OWASP API1 |
+| S3 SX-16; ma trận ô API3 của EP-02; S0 endpoint phụ `GET /api/admin/users` | Thêm: Gửi kèm `total_amount`, `discount`, `role` trong body `POST /api/cart`; giỏ không lưu các giá trị này, user vẫn không gọi được API admin | Thiếu | Giới hạn model: GĐ-12 ở S0 đã nêu `total_amount`, `role`, nhưng SX-07 ở S3 chỉ thử `user_id` để ghi vào giỏ người khác, không thử nhồi trường tiền hay quyền | AI gợi ý hướng ở bước `extend`, sinh viên chọn; OWASP API3; SRS FR-08 (R-09), FR-12 (R-16) |
 
 ## 8. Ảnh khảo sát
 
