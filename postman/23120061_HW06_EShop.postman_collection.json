@@ -1866,7 +1866,7 @@
                   "pm.test('FR01-D-19 schema SC-02 (when JSON)', () => { if (H.isJson()) pm.response.to.have.jsonSchema(sc02); });",
                   "H.run('FR01-D-19', async () => {",
                   "  const arr = await H.userList('FR01-D-19');",
-                  "  pm.test('FR01-D-19 side effect: no account with email d19', () => pm.expect(arr.filter((u) => u && u.email === H.sent().email[0])).to.have.lengthOf(0));",
+                  "  pm.test('FR01-D-19 side effect: no account with the sent name', () => pm.expect(arr.filter((u) => u && u.name === H.sent().name)).to.have.lengthOf(0));",
                   "});"
                 ]
               }
