@@ -28,6 +28,7 @@ VN_TZ = timezone(timedelta(hours=7))
 SESSIONS = [
     "7db6d995-286d-4451-934a-05b5bc236b67",  # 06/12/2026: đọc đề, file phân công nhóm, dựng khung HW06 (phiên điều phối)
     "98663d0e-7a1e-4fcf-b69e-4d95856c25ff",  # 07/12/2026: FR-01 Đăng ký, dùng skill api-test-generator (phiên làm bài)
+    "9651b22c-73dd-4f60-91e1-590e81512f14",  # 07/12/2026: FR-07 Giỏ hàng, dùng skill api-test-generator (phiên làm bài)
 ]
 
 # Ghi chú của sinh viên cho từng phiên (8 ký tự đầu của session id), hiển thị dưới tiêu đề mỗi mục
