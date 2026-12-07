@@ -123,7 +123,10 @@ Mỗi test case tự thêm có đủ cột như mục 3.1, cộng cột "Vì sao
 - Environment: `postman/local.postman_environment.json` có `baseUrl` = `http://localhost:3000` và tài khoản mặc định của SRS.
 - Mỗi lượt chạy tự tạo dữ liệu: Email có timestamp, đơn hàng tạo qua giỏ hàng và thanh toán, đăng nhập admin để đổi trạng thái đơn. Không phụ thuộc dữ liệu còn sót từ lần chạy trước.
 - Test kiểm status, body, schema (`pm.response.to.have.jsonSchema`) và tác dụng phụ (gọi lại API để đọc trạng thái). Test fail khi hệ thống sai đặc tả là đúng.
-- Lệnh chạy và tên report chốt ở bước `postman` của FR-01, ghi bổ sung vào mục này.
+- Tên report (chốt ở bước `postman` của FR-01, CH-postman-01 phương án a, 07/12/2026): Mỗi feature một report, chạy riêng folder của feature bằng `--folder`. HTML và JSON: `reports/newman/FR-01_run.html`, `reports/newman/FR-01_run.json`; FR-07, FR-18 theo cùng mẫu `FR-xx_run`.
+- Chạy thử (AI hoặc sinh viên): Report ghi vào `_try/` (bị `.gitignore` chặn), ví dụ `npx newman run postman/23120061_HW06_EShop.postman_collection.json -e postman/local.postman_environment.json --folder "<folder>" -r cli,json --reporter-json-export _try/FR-xx_try.json`.
+- Chạy chính thức (sinh viên): Restart backend, rồi `npx newman run postman/23120061_HW06_EShop.postman_collection.json -e postman/local.postman_environment.json --folder "<folder>" -r cli,htmlextra,json --reporter-htmlextra-export reports/newman/FR-xx_run.html --reporter-htmlextra-logs --reporter-json-export reports/newman/FR-xx_run.json`.
+- Restart backend xóa DB và giỏ hàng (giỏ nằm trong RAM). Chạy chính thức từng feature một; trong lúc chạy, không chạy thử feature khác.
 
 ## 6. Môi trường
 
