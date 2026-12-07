@@ -181,6 +181,10 @@ Nguồn: `ai_raw/s1_domain.md`.
 
 Không có giả định mới. Bước này dùng GĐ-01 đến GĐ-10 của S0.
 
+Thêm ở bước extend (xem mục 7):
+
+- GĐ-15: R-04 chỉ nêu các loại ký tự mật khẩu phải có, không nêu ký tự nào bị cấm. Mật khẩu đủ 5 điều kiện của R-04 mà có thêm ký tự khác (ví dụ dấu cách) là hợp lệ. Lý do: Đặc tả không có câu nào cấm ký tự; CH-spec-05 phương án a chỉ quyết ký tự nào được tính là ký tự đặc biệt. Dùng ở: EC-52, FR01-E-05
+
 ### Nội dung
 
 #### Quy ước kết quả mong đợi
@@ -263,6 +267,8 @@ Lớp đánh dấu "Không xác định" là lớp mà đặc tả không cho bi
 | EC-48 | V-07 | Response lỗi | Đầu ra lỗi | Request của bất kỳ lớp không hợp lệ nào | Status 4xx, không 5xx | CH-spec-02 phương án c, GĐ-03 |
 | EC-49 | V-08 | Tài khoản được tạo | Đầu ra hợp lệ | Sau request của EC-01, EC-09, EC-21 | EP-02 đăng nhập trả 200 có `token`; EP-04 trả `name` đã gửi | R-06, R-11 |
 | EC-50 | V-08 | Không tạo tài khoản | Đầu ra lỗi | Sau request của bất kỳ lớp không hợp lệ nào | EP-02 đăng nhập không thành công (hoặc EP-03 không có `name` đã gửi) | GĐ-01 |
+| EC-51 | V-02 | Có khoảng trắng ở đầu và cuối (thêm ở bước extend) | Không hợp lệ | `" e04_<ts>@test.com "` | KQ-TỪCHỐI; đăng nhập bằng cả dạng có khoảng trắng lẫn dạng đã cắt khoảng trắng đều không thành công | R-02, CH-spec-07 phương án a |
+| EC-52 | V-03 | Đủ 5 điều kiện, có dấu cách ở giữa (thêm ở bước extend) | Hợp lệ | `"Pass word123!"` | KQ-NHẬN; đăng nhập bằng đúng mật khẩu có dấu cách được | R-04, GĐ-15 |
 
 #### 3. Giá trị biên
 
@@ -308,7 +314,7 @@ Ghi chú về biên:
 | Mục | Số lượng |
 |---|---|
 | Biến | 8 (6 input, trong đó 2 ngầm; 2 output) |
-| Lớp tương đương | 50: 13 hợp lệ (input), 30 không hợp lệ (input), 3 không xác định, 4 lớp đầu ra (2 hợp lệ, 2 lỗi) |
+| Lớp tương đương | 50: 13 hợp lệ (input), 30 không hợp lệ (input), 3 không xác định, 4 lớp đầu ra (2 hợp lệ, 2 lỗi). Bước extend thêm EC-51 (không hợp lệ), EC-52 (hợp lệ), tổng 52 |
 | Điểm biên | 24: 9 điểm không hợp lệ (trùng lớp không hợp lệ), 15 điểm hợp lệ |
 
 Ước tính số test case tối thiểu để phủ S1 (slide S04 trang 21: Mỗi lớp không hợp lệ một test case, lớp và điểm hợp lệ gộp tối đa):
@@ -514,7 +520,7 @@ FR-01 chỉ có một endpoint là EP-01, nên ma trận viết xoay: Hàng là 
 | SEC-07 | N/A: Thuộc FR-03 (OTP đặt lại mật khẩu) |
 | API1 | N/A: Request của EP-01 không chứa id trỏ tới tài nguyên của người khác để đọc hay sửa. Trường `id` gửi kèm trong body là gán thuộc tính, xét ở API3 (SX-06) |
 | API2 | SX-03 |
-| API3 | SX-01, SX-02, SX-04, SX-05, SX-06 |
+| API3 | SX-01, SX-02, SX-04, SX-05, SX-06, SX-12 |
 | API4 | N/A: Đặc tả không nêu giới hạn số request hay kích thước body (CH-spec-10 phương án a). Chuỗi rất dài đã có ở S1 (EC-08, EC-20, EC-38), chỉ kiểm không 5xx |
 | API5 | SX-07 |
 | API6 | N/A: Tạo tài khoản hàng loạt là luồng nhạy cảm, nhưng đặc tả không có cơ chế chống (giới hạn, CAPTCHA) để kiểm, cùng lý do CH-spec-10 |
@@ -543,6 +549,7 @@ Quy ước: `<ts>` là phần thay đổi theo lượt chạy. Mật khẩu dùn
 | SX-09 | EP-01 | SEC-04 | Lưu mã script vào tên (stored XSS) | `POST /api/register` `{"name": "<script>alert(1)</script><ts>", "email": "sx09_<ts>@test.com", "password": "Password123!"}` | 200 (CH-spec-09 phương án b). EP-04 (token tài khoản mới) trả `name` đúng nguyên chuỗi đã gửi, dạng văn bản JSON. Hiển thị an toàn trên giao diện là phần của SEC-04 không kiểm được qua API | R-18, CH-spec-09 phương án b |
 | SX-10 | EP-01 | SEC-05, INJ | SQL injection ở `email` | `POST /api/register` `{"name": "Sqli Email <ts>", "email": "sx10_<ts>'--@test.com", "password": "Password123!"}` | Không 5xx; body không lộ lỗi SQL (GĐ-13). Nếu 200: Đăng nhập EP-02 bằng đúng chuỗi email `sx10_<ts>'--@test.com` được (dữ liệu lưu nguyên văn), tài khoản `test@eshop.com` vẫn đăng nhập được. Nếu 4xx: Không tạo tài khoản | R-19, GĐ-03, GĐ-13 |
 | SX-11 | EP-01 | SEC-05, INJ | SQL injection ở `name` | `POST /api/register` `{"name": "Robert'); DROP TABLE users;-- <ts>", "email": "sx11_<ts>@test.com", "password": "Password123!"}` | 200 (`name` không có ràng buộc nào, R-01); body không lộ lỗi SQL (GĐ-13). EP-04 trả `name` đúng nguyên chuỗi; EP-02 `test@eshop.com` / `Test1234!` vẫn trả 200 (bảng người dùng còn nguyên) | R-01, R-19, GĐ-03, GĐ-13 |
+| SX-12 | EP-01 | API3 | Gán thuộc tính lưu trữ nội bộ khi đăng ký (thêm ở bước extend) | `POST /api/register` `{"name": "Internal User <ts>", "email": "e03_<ts>@test.com", "password": "Password123!", "passwordHash": "fake_hash_value", "createdAt": "2000-01-01"}` | 200 hoặc 4xx đều chấp nhận (CH-spec-08 phương án c), không 5xx. Nếu 200: EP-02 đăng nhập `e03_<ts>@test.com` / `Password123!` trả 200 (mật khẩu không bị thay bằng giá trị client gửi); body của EP-01 và EP-02 không chứa chuỗi `fake_hash_value`, không có trường mật khẩu. Không kiểm `createdAt` vì đặc tả không nêu trường này trong response (bài học L-01). Nếu 4xx: Không tạo tài khoản (GĐ-01) | R-15, CH-spec-08, GĐ-01, GĐ-14 |
 
 Ghi chú:
 
@@ -556,7 +563,7 @@ Ghi chú:
 | Ô của ma trận (1 endpoint × 18 yêu cầu) | 18 |
 | Ô áp dụng | 8 (SEC-01, SEC-04, SEC-05, API2, API3, API5, API8, INJ) |
 | Ô N/A | 10 (SEC-02, SEC-03, SEC-06, SEC-07, API1, API4, API6, API7, API9, API10) |
-| Mục `SX` | 11 |
+| Mục `SX` | 11 (bước extend thêm SX-12, tổng 12) |
 
 Số test case tối thiểu để phủ S3: 11, mỗi `SX` một test case. SX-08 có thể dùng chung test case với lớp EC-40 của S1, nên số test case mới khoảng 10.
 
@@ -679,12 +686,17 @@ Giả định: Giữ cả 14 giả định GĐ-01 đến GĐ-14 (GĐ-01 đến G
 
 ## 7. Thay đổi so với bản AI
 
-Không có thay đổi về nội dung: Sinh viên giữ nguyên S0 đến S4 của bản AI và chọn phương án AI đề xuất cho mọi câu hỏi (mục 6). Bảng để trống.
+Lúc duyệt S0 đến S4: Không có thay đổi về nội dung; sinh viên giữ nguyên bản AI và chọn phương án AI đề xuất cho mọi câu hỏi (mục 6).
+
+Bước extend: Sinh viên thêm test case AI bỏ sót (`03_extend.md`); ba test case phủ mục thiết kế mới, nên thêm ba mục dưới đây.
 
 | Vị trí | Thay đổi | Loại | Vì sao AI sai / bỏ sót | Căn cứ |
 |---|---|---|---|---|
+| S1, EC-51 | Thêm lớp không hợp lệ "Email có khoảng trắng ở đầu và cuối", đại diện `" e04_<ts>@test.com "` | Thiếu | Giới hạn model: AI chọn một đại diện khoảng trắng ở giữa chuỗi cho EC-19, bỏ qua khoảng trắng đầu và cuối, là trường hợp backend có thể tự cắt (trim) nên xử lý khác (slide S04 trang 11: Tách lớp khi có lý do tin xử lý khác nhau) | SV phát hiện khi làm extend (FR01-E-04); R-02, CH-spec-07 phương án a |
+| S1, EC-52 và GĐ-15 | Thêm lớp hợp lệ "Mật khẩu đủ 5 điều kiện, có dấu cách ở giữa", đại diện `"Pass word123!"`; thêm GĐ-15 (ký tự ngoài 4 nhóm của R-04 không bị cấm) | Thiếu | Giới hạn model: GĐ-09 tự thu hẹp dữ liệu test mật khẩu vào `A-Z`, `a-z`, `0-9` và 7 ký tự đặc biệt, nên không xét ký tự khác như dấu cách | SV phát hiện khi đọc kỹ R-04 (FR01-E-05); AI chỉ ra khi soạn extend rằng đại diện ban đầu `"Pass word123"` thiếu ký tự đặc biệt, SV đổi thành `"Pass word123!"` |
+| S3, SX-12 | Thêm ô API3: Gửi kèm trường lưu trữ nội bộ `passwordHash`, `createdAt` khi đăng ký | Thiếu | Giới hạn model: AI chỉ thử 3 thuộc tính phổ biến `role`, `isAdmin`, `id` ở S3, bỏ qua trường lưu trữ nội bộ của bảng người dùng | SV phát hiện khi làm extend (FR01-E-03); OWASP API3 |
 
-Ghi chú cho bước `audit`: Không có mục thiết kế nào bị loại hay đổi, nên mọi truy vết của `ai_raw/s5_testcases.md` vẫn trỏ đúng mục ở file này.
+Ghi chú cho bước `audit`: Không có mục thiết kế nào bị loại hay đổi, nên mọi truy vết của `ai_raw/s5_testcases.md` vẫn trỏ đúng mục ở file này. Ba mục thêm ở bước extend chỉ được truy vết bởi test case trong `03_extend.md`.
 
 ## 8. Ảnh khảo sát
 
