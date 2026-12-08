@@ -50,4 +50,24 @@ Ghi chú:
 - FR07-E-07: Phần kiểm quyền bị chặn vì `GET /api/admin/users` cho user thường vào ngay cả trước request (#125), nên không kết luận được giỏ có làm user lên quyền hay không.
 - `GET /api/products/2` trả `price` dạng chuỗi trong khi danh sách sản phẩm trả số (thấy lúc chạy thử). Lỗi thuộc API sản phẩm, ngoài FR-07, chưa báo.
 
+## FR-18 Quản lý đơn hàng (admin)
+
+- Lần chạy: Newman chính thức 08/12/2026 10:39, EShop commit `85af3ba`, `reports/newman/FR-18_run.html`. Chi tiết từng test case: `features/C_FR-18_QuanLyDonHang/04_results.md`.
+- Đăng issue: 08/12/2026.
+- 20 test case fail: 10 do hệ thống sai đặc tả (4 issue mới), 10 là test sai theo giả định đã sửa sau lần chạy (GĐ-03, GĐ-16), không báo.
+
+| Issue | Feature | Mã test case | Tóm tắt | Severity | Mới / bình luận |
+|---|---|---|---|---|---|
+| [#129](https://github.com/angquoc/software-testing-2026-HW02-group/issues/129) | FR-18 | FR18-S-06, FR18-S-07, FR18-C-03, FR18-C-08, FR18-S-16 | `GET`/`PUT /api/admin/orders`: User thường đọc toàn bộ đơn và đổi trạng thái đơn người khác (không kiểm `role` admin) | Critical | Mới |
+| [#130](https://github.com/angquoc/software-testing-2026-HW02-group/issues/130) | FR-11 (phát hiện khi test FR-18) | FR18-S-21 | `GET /api/orders/:id`: User đọc được đơn của người khác (BOLA) | High | Mới |
+| [#131](https://github.com/angquoc/software-testing-2026-HW02-group/issues/131) | FR-18 | FR18-T-24 | `PUT /api/admin/orders/:id/status`: Đơn `canceled` chuyển được sang `delivered` (trạng thái cuối không chặn) | High | Mới |
+| [#132](https://github.com/angquoc/software-testing-2026-HW02-group/issues/132) | FR-18 | FR18-D-27, FR18-D-28, FR18-D-29 | `PUT /api/admin/orders/:id/status`: Body sai JSON hoặc `Content-Type` sai trả 500 và trang lỗi HTML có stack trace, đường dẫn tệp | Medium | Mới |
+
+Ghi chú:
+
+- Không issue nào gắn `ai: missed`: Cả 4 bug đều do test case AI sinh (S, T, D, C ở S1 đến S4) tìm ra, không phải test tự thêm ở bước `extend`.
+- 10 test case fail không báo bug: 9 ca token hỏng trả `403` thay vì `401` (FR18-S-03, S-04, S-05, S-13, S-14, S-15, C-02, C-07, E-04) và FR18-T-06 (admin không hủy được đơn `shipping`). Sau lần chạy, sinh viên sửa GĐ-03 (token hỏng nhận cả `403`) và GĐ-16 (`shipping` sang `canceled` không hợp lệ theo sơ đồ FR-10), nên hành vi hệ thống ở các ca này là hợp lệ (xem `features/C_FR-18_QuanLyDonHang/04_results.md` mục 3, `01_design.md` mục 9).
+- #130 ngoài nhóm endpoint của FR-18 (thuộc FR-11), báo vì chưa có issue nào cho lỗi này.
+- #132 cùng dạng #124, #126, #65 (body sai trả 500/trang HTML), khác endpoint; #129 cùng gốc thiếu kiểm `role` admin với #125, #107, #60.
+
 Ảnh trang Issues (lọc `hw: HW06`): `bugs/issues_HW06.png` (sinh viên chụp)
