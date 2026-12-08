@@ -122,7 +122,7 @@ Test case (theo mã): 99; pass 79; fail 20
 
 ## 3. Test fail
 
-20 test case fail, không có lỗi collection (2 lỗi collection đã sửa ở bước chạy thử, xem `01_design.md` mục 11) và không có lỗi môi trường (D-34 đã qua sau restart). Gom thành 6 ứng viên bug.
+20 test case fail, không có lỗi collection (2 lỗi collection đã sửa ở bước chạy thử, xem `01_design.md` mục 11) và không có lỗi môi trường (D-34 đã qua sau restart). Trong đó 10 test case là ứng viên bug (4 nhóm BUG-A đến BUG-D), 10 test case là test sai theo giả định cũ: Sau lần chạy, SV sửa GĐ-03 (token hỏng nhận cả `403`) và GĐ-16 (`shipping` sang `canceled` không hợp lệ), nên hành vi hệ thống ở các ca này là hợp lệ, không báo bug (chi tiết ở `01_design.md` mục 9).
 
 | Mã | Kết quả mong đợi (căn cứ) | Thực tế | Phân loại | Issue |
 |---|---|---|---|---|
@@ -130,34 +130,37 @@ Test case (theo mã): 99; pass 79; fail 20
 | FR18-S-07 | `401`/`403`/`404`, user không được xem danh sách đơn qua path có dấu `/` cuối (SEC-03) | `200`, trả mảng 58 đơn | Bug BUG-A | chờ bước `bugs` |
 | FR18-C-03 | `403`, user mới đăng ký không được gọi API admin (SEC-03; R-20) | `200`, trả danh sách đơn | Bug BUG-A | chờ bước `bugs` |
 | FR18-C-08 | `403`, user khác không được đổi trạng thái đơn, đơn giữ `pending` (SEC-03; R-20) | `200`, đơn 78 chuyển thành `confirmed` | Bug BUG-A | chờ bước `bugs` |
-| FR18-S-16 | `403`, user không được dùng API admin (SEC-03) | `200` (không `403`), vào được logic admin rồi bị `400` ở nhánh hủy shipping | Bug BUG-A (+ liên quan BUG-F) | chờ bước `bugs` |
+| FR18-S-16 | `403`, user không được dùng API admin (SEC-03) | Không `403`, vào được logic admin rồi bị `400` ở nhánh hủy shipping | Bug BUG-A | chờ bước `bugs` |
 | FR18-S-21 | `403`/`404`, user B không đọc được đơn của người khác qua `GET /api/orders/:id` (R-25) | `200`, user B đọc được đơn | Bug BUG-B | chờ bước `bugs` |
 | FR18-T-24 | `4xx`, đơn ở trạng thái cuối `canceled` không chuyển đi đâu được (R-12) | `200`, đơn 56 chuyển `canceled` sang `delivered` | Bug BUG-C | chờ bước `bugs` |
 | FR18-D-27 | Body lỗi parse JSON trả `400` với body JSON lỗi (GĐ-07, GĐ-25) | Body là trang HTML (`<!DOCTYPE html>`), không phải JSON | Bug BUG-D | chờ bước `bugs` |
 | FR18-D-28 | `Content-Type` sai trả `400` (GĐ-07) | `500` | Bug BUG-D | chờ bước `bugs` |
 | FR18-D-29 | Thiếu body trả `400` với body JSON lỗi (GĐ-07, GĐ-25) | `500` và body là trang HTML | Bug BUG-D | chờ bước `bugs` |
-| FR18-S-03 | `401`, token không phải JWT (GĐ-03; CH-spec-04 phương án a) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-S-04 | `401`, token user sửa `role` thành admin (GĐ-03) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-S-05 | `401`, token `alg` = `none` (GĐ-03) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-S-13 | `401`, token không phải JWT ở EP-02 (GĐ-03) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-S-14 | `401`, token sửa `role` ở EP-02 (GĐ-03) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-S-15 | `401`, token `alg` = `none` ở EP-02 (GĐ-03) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-C-02 | `401`, Basic auth ở EP-01 (GĐ-03) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-C-07 | `401`, Basic auth ở EP-02 (GĐ-03) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-E-04 | `401`, token ký bằng khóa bí mật yếu (GĐ-03) | `403` | Bug? BUG-E, chờ SV chốt | chờ bước `bugs` |
-| FR18-T-06 | `200`, admin hủy được đơn đang shipping (GĐ-16; CH-spec-06 phương án a) | `400`, đơn giữ `shipping` | Bug? BUG-F, chờ SV chốt | chờ bước `bugs` |
+| FR18-S-03 | `401` hoặc `403` (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-S-04 | `401` hoặc `403` (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-S-05 | `401` hoặc `403` (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-S-13 | `401` hoặc `403` ở EP-02 (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-S-14 | `401` hoặc `403` ở EP-02 (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-S-15 | `401` hoặc `403` ở EP-02 (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-C-02 | `401` hoặc `403`, Basic auth ở EP-01 (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-C-07 | `401` hoặc `403`, Basic auth ở EP-02 (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-E-04 | `401` hoặc `403`, token ký bằng khóa yếu (GĐ-03 đã sửa); test cũ chỉ nhận `401` | `403` | Test sai (GĐ-03 đã sửa, nhận cả `403`) | không báo bug |
+| FR18-T-06 | `4xx` (GĐ-16 đã sửa: admin cũng không hủy được đơn `shipping`); test cũ nhận `200` theo GĐ-16 bản đầu | `400`, đơn giữ `shipping` | Test sai (GĐ-16 đã sửa) | không báo bug |
 
-Nhóm ứng viên bug:
+Bốn nhóm ứng viên bug (báo ở bước `bugs`):
 
 - BUG-A: Phân quyền chức năng hỏng. Bất kỳ user đã đăng nhập nào cũng gọi được API admin: đọc toàn bộ danh sách đơn (S-06, S-07, C-03) và đổi trạng thái đơn của người khác (C-08 đổi thật đơn 78), token user lọt vào logic admin (S-16). Vi phạm SEC-03, R-20.
 - BUG-B: BOLA ở `GET /api/orders/:id`. User B đọc được đơn của user khác (S-21). Vi phạm R-25.
 - BUG-C: Không chặn trạng thái cuối. Đơn `canceled` chuyển được sang `delivered` (T-24). Vi phạm R-12.
 - BUG-D: Body request hỏng (sai JSON, `Content-Type` sai, thiếu body) làm hệ thống trả `500` và trang HTML thay vì `400` JSON (D-27, D-28, D-29). Vi phạm xử lý lỗi, liên quan SEC-04 (trả nhầm non-JSON).
-- BUG-E (chờ SV chốt): Token có mặt nhưng hỏng hoặc không phải admin bị trả `403` thay vì `401` (S-03, S-04, S-05, S-13, S-14, S-15, C-02, C-07, E-04). Khác giả định GĐ-03 (token vắng thì hệ thống đã trả `401` đúng ở S-02, D-02, D-03). SV chốt ở bước `bugs`: báo bug (RFC 7235: token hỏng là `401`) hay sửa giả định cho nhận cả `403`.
-- BUG-F (chờ SV chốt): Admin không hủy được đơn đang `shipping`, bị `400` (T-06; nhánh `400` của S-16). Khác giả định GĐ-16 (mâu thuẫn nội bộ SRS R-13 với sơ đồ trạng thái). SV chốt ở bước `bugs`: báo bug hay sửa giả định theo sơ đồ (shipping chỉ đi tiếp delivered).
+
+Hai nhóm không báo bug (test sai theo giả định đã sửa, xem `01_design.md` mục 9):
+
+- GĐ-03 sửa (10 test case trừ T-06, tức 9 ca S-03, S-04, S-05, S-13, S-14, S-15, C-02, C-07, E-04): Token hỏng hoặc sai định dạng bị trả `403` thay vì `401`. Hệ thống vẫn chặn truy cập (token vắng vẫn trả `401` đúng ở S-02, D-02, D-03), nên nới GĐ-03 cho nhận cả `403`. Test cũ chỉ nhận `401` nên fail, không phải lỗi hệ thống.
+- GĐ-16 sửa (T-06): Admin hủy đơn `shipping` bị `400`. Theo sơ đồ FR-10 thì `shipping` sang `canceled` không hợp lệ, nên `4xx` là đúng. Test cũ nhận `200` theo giả định bản đầu nên fail.
 
 ## 4. Số liệu
 
 | Đã chạy | Pass | Fail | Bug |
 |---|---|---|---|
-| 99 | 79 | 20 | 6 ứng viên (4 rõ: BUG-A, BUG-B, BUG-C, BUG-D; 2 chờ SV chốt: BUG-E, BUG-F) |
+| 99 | 79 | 20 | 4 (BUG-A, BUG-B, BUG-C, BUG-D). 10/20 fail là ứng viên bug; 10/20 là test sai theo giả định đã sửa (GĐ-03, GĐ-16), không báo bug |

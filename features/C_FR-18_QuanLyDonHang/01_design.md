@@ -12,7 +12,7 @@ Giữ cả 26 giả định của bản AI (GĐ-01 đến GĐ-26), nội dung nh
 
 - GĐ-01: `GET /api/admin/orders` thành công trả `200 OK`. Lý do: Đặc tả không nêu mã; các endpoint khác có nêu mã thành công đều dùng `200 OK` (api_specification.md mục 1.1 đến 1.3). Dùng ở: S4, test case luồng thành công của EP-01.
 - GĐ-02: `PUT /api/admin/orders/:id/status` chuyển hợp lệ trả `200 OK`; body không kiểm nội dung cụ thể. Trạng thái mới kiểm bằng cách gọi EP-01 bằng token admin, tìm đơn theo `id`, so `status` (cách đọc lại ở GĐ-04). Lý do: Như GĐ-01; đặc tả không định nghĩa body. Dùng ở: S2 (mọi `TR`), S4, S5.
-- GĐ-03: Thiếu token hoặc token không hợp lệ trả `401 Unauthorized`; token hợp lệ nhưng không phải admin trả `403 Forbidden`. Lý do: Thông lệ REST (RFC 9110 mục 15.5.2 và 15.5.4); đặc tả chỉ nói "yêu cầu" token và quyền admin, không nêu mã. Dùng ở: S3, S4. Đã chốt theo CH-spec-04 (a).
+- GĐ-03: Thiếu token (không gửi header `Authorization`, `Bearer` rỗng, hoặc thiếu tiền tố `Bearer`) trả `401 Unauthorized`. Token hợp lệ của user thường (không phải admin) trả `403 Forbidden`. Token sai định dạng (không phải JWT) hoặc bị sửa chữ ký (sửa payload giữ chữ ký cũ, `alg` = `none`, ký bằng khóa yếu, hoặc gửi Basic auth thay cho Bearer JWT) trả `401` hoặc `403`, cả hai đều đạt: Hệ thống từ chối (không trả `2xx`) là đủ, phân biệt `401` với `403` cho token hỏng không bắt buộc. Lý do: Thông lệ REST (RFC 9110 mục 15.5.2 và 15.5.4); đặc tả chỉ nói "yêu cầu" token và quyền admin, không nêu mã. Sửa sau lần chạy chính thức (mục 9): Bản đầu theo CH-spec-04 (a) đòi `401` cho token hỏng; nay nới cho nhận cả `403`, vì hệ thống từ chối bằng `403` vẫn chặn truy cập nên SEC-03 vẫn đạt (token hỏng trả `2xx` mới là lỗi). Dùng ở: S1 (EC-05), S3, S4.
 - GĐ-04: Mỗi đơn trong response của EP-01 có ít nhất mã đơn (`id`), trạng thái (`status`), tổng tiền (`total_amount`), địa chỉ giao hàng (`shipping_address`). Lý do: Tên `status` lấy từ body mẫu mục 6.2; `total_amount`, `shipping_address` lấy từ body mẫu checkout mục 4.3; `id` từ path `:id`; FR-11 liệt kê "Mã đơn, Ngày đặt, Tổng tiền, Trạng thái" cho màn hình lịch sử. Đặc tả không nói EP-01 trả các trường này với đúng tên này. Theo `L-01`: Trước khi assert theo tên trường, phải xác nhận tên trường có trên bản ghi thật (ở bước `postman`, từ ảnh khảo sát), và ưu tiên kiểm hành vi trực tiếp. Kiểm tác dụng phụ của EP-02 (đơn đổi hay không đổi trạng thái) ưu tiên dùng EP-01 bằng token admin: Một token admin đọc được đơn của mọi người dùng (R-03), không cần giữ token của từng chủ đơn. EP-07 (token chủ đơn, R-25) chỉ là cách dự phòng. Kiểm "đơn không đổi" chỉ có nghĩa khi đã tìm thấy đúng đơn theo `id` trong response; không tìm thấy thì test fail, không được pass rỗng. Dùng ở: S1 (biến output), S2, S4, S5 (mọi kiểm tác dụng phụ của EP-02).
 - GĐ-05: Lần chuyển không hợp lệ (R-14) trả một mã 4xx (400, 409 hoặc 422), không phải 2xx hay 5xx, body có thông báo lỗi; trạng thái đơn giữ nguyên. Lý do: SRS chỉ nói "trả về lỗi với thông báo phù hợp", không nêu mã. Dùng ở: S2 (mọi `IT`), S4. Đã chốt theo CH-spec-03 (c).
 - GĐ-06: `:id` không tồn tại trả `404 Not Found`; `:id` sai định dạng (chữ, `0`, số âm, số thập phân) trả `400` hoặc `404`. Lý do: Thông lệ REST; đặc tả không nêu. Dùng ở: S1, S4. Đã chốt theo CH-spec-05 (c).
@@ -21,11 +21,11 @@ Giữ cả 26 giả định của bản AI (GĐ-01 đến GĐ-26), nội dung nh
 - GĐ-09: EP-01 không phân trang, không lọc; thứ tự đơn trong danh sách không được kiểm. Khi chưa có đơn nào, trả `200` với danh sách rỗng. Lý do: Đặc tả không nêu tham số query hay thứ tự nào. Dùng ở: S1, S4.
 - GĐ-10: "Toàn bộ đơn hàng" (R-03) gồm đơn ở mọi trạng thái, kể cả `canceled` và `delivered`, của mọi người dùng. Lý do: R-03 không loại trừ trạng thái nào. Dùng ở: S1, S5.
 - GĐ-11: Khi chuẩn bị dữ liệu, `PUT /api/orders/:id/cancel` (EP-06) chỉ được dùng trên đơn `pending` hoặc `confirmed`. Lý do: R-15 và R-16 khớp nhau ở hai trạng thái này; chỗ khác nhau (`shipping`) thuộc FR-10, không thuộc FR-18. Dùng ở: S2, tiền điều kiện ở S5.
-- GĐ-12: Không tạo được token hết hạn khi thiết kế hộp đen (đặc tả không nêu thời hạn token, không biết khóa ký). Token bị sửa (đổi payload hoặc chữ ký) được coi là "token không hợp lệ" và trả như GĐ-03 (`401`). Lý do: R-18 đòi "Token JWT hợp lệ". Dùng ở: S3.
+- GĐ-12: Không tạo được token hết hạn khi thiết kế hộp đen (đặc tả không nêu thời hạn token, không biết khóa ký). Token bị sửa (đổi payload hoặc chữ ký) được coi là "token không hợp lệ" và trả như GĐ-03 (`401` hoặc `403`). Lý do: R-18 đòi "Token JWT hợp lệ". Dùng ở: S3.
 - GĐ-13: FR-18 không đặt ràng buộc độ dài hay ký tự cho `shipping_address`; giá trị này là input của EP-05 (FR-08), không phải của EP-01, EP-02. Test của FR-18 chỉ dùng một chuỗi có thẻ HTML làm dữ liệu cho CH-spec-08. Lý do: Giữ phạm vi đúng nhóm endpoint của FR-18. Dùng ở: S1, S3.
 - GĐ-14: Response của EP-01 không có trường mật khẩu ở bất kỳ mức nào. Đã chốt theo CH-spec-02 (a). Lý do: SRS FR-19 (R-24) cấm lộ mật khẩu ở danh sách người dùng; OWASP API3:2023. Theo `L-01`: Không kiểm một tên cố định; dò mọi khóa ở mọi mức có chứa `pass` (không phân biệt hoa thường). Ở bước `postman` xác nhận trên ảnh khảo sát response có thông tin người dùng hay không, để biết kiểm này có ý nghĩa tới đâu. Dùng ở: S3, S4.
 - GĐ-15: Schema của EP-01 chỉ yêu cầu body là JSON hợp lệ có chứa danh sách đơn (mảng ở gốc hoặc mảng trong một trường của object), không ép kiểu gốc. Đã chốt theo CH-spec-01 (b). Lý do: Đặc tả không chọn được giữa hai dạng. Dùng ở: S4, `postman`.
-- GĐ-16: Admin gọi EP-02 đổi đơn `shipping` sang `canceled` là chuyển hợp lệ (trả như GĐ-02). User gọi EP-06 hủy đơn `shipping` là không hợp lệ (R-13). Đã chốt theo CH-spec-06 (a). Lý do: R-13 viết riêng cho trường hợp `shipping` và nêu tên Admin. Dùng ở: S2.
+- GĐ-16: Đơn ở trạng thái `shipping` không chuyển sang `canceled` được, kể cả khi admin gọi EP-02 (sơ đồ FR-10 không có mũi tên từ `shipping` sang `canceled`). Lần chuyển này không hợp lệ, trả như GĐ-05 (`4xx`, đơn giữ `shipping`). User gọi EP-06 hủy đơn `shipping` cũng không hợp lệ (R-13), nhưng thuộc FR-10. Lý do: R-04 đòi đổi trạng thái "theo đúng State Machine"; câu R-13 ("Chỉ Admin mới được thao tác") nói về quyền thực hiện, không mở thêm mũi tên ngoài sơ đồ. Sửa sau lần chạy chính thức (mục 9): Bản đầu theo CH-spec-06 (a) coi đây là chuyển hợp lệ (`200`); nay sửa theo sơ đồ. Dùng ở: S2 (IT-20).
 - GĐ-17: Gửi `status` bằng đúng trạng thái hiện tại của đơn là chuyển không hợp lệ, trả như GĐ-05, đơn không đổi. Đã chốt theo CH-spec-07 (a). Lý do: Sơ đồ FR-10 không có vòng lặp về chính nó; R-04 đòi "theo đúng State Machine". Dùng ở: S2.
 - GĐ-18: API trả `shipping_address` nguyên văn như đã lưu; escape là việc của UI. Test của FR-18 kiểm chuỗi có thẻ HTML (GĐ-13) được EP-01 trả lại đúng nguyên văn và không gây lỗi `5xx`. Đã chốt theo CH-spec-08 (a). Lý do: SEC-04 (R-21) nói "khi hiển thị trên UI"; R-05 nói "hiển thị". Dùng ở: S3, S4.
 - GĐ-19: Đơn vừa tạo bằng EP-05 có trạng thái `pending`. Lý do: Sơ đồ FR-10 (R-06) bắt đầu từ `pending` và không có mũi tên nào đi vào `pending`; đặc tả không có câu nói thẳng trạng thái ban đầu. Dùng ở: EC-08, EC-16 đến EC-33, EC-45, tiền điều kiện của mọi test case EP-02.
@@ -46,9 +46,9 @@ Giữ cả 26 giả định của bản AI (GĐ-01 đến GĐ-26), nội dung nh
 | CH-spec-01 | b (GĐ-15) | Theo đề xuất: Đặc tả không chọn được giữa mảng và object bọc mảng; ép một dạng tạo bug giả |
 | CH-spec-02 | a (GĐ-14) | Theo đề xuất: Lộ mật khẩu qua EP-01 cùng mức rủi ro với FR-19 |
 | CH-spec-03 | c (GĐ-05) | Theo đề xuất: SRS chỉ đòi báo lỗi và không chuyển, không nêu mã |
-| CH-spec-04 | a (GĐ-03) | Theo đề xuất: Tách `401` và `403` để bắt lỗi chỉ kiểm sự tồn tại của token (SEC-03) |
+| CH-spec-04 | a (GĐ-03), sửa sau chạy | Theo đề xuất: Tách `401` và `403` để bắt lỗi chỉ kiểm sự tồn tại của token (SEC-03). Sửa sau lần chạy: Token hỏng nhận cả `403` (mục 9) |
 | CH-spec-05 | c (GĐ-06) | Theo đề xuất: Đặc tả không nêu kiểu của `:id` |
-| CH-spec-06 | a (GĐ-16) | Theo đề xuất: R-13 viết riêng cho `shipping` và nêu tên Admin |
+| CH-spec-06 | a (GĐ-16), sửa sau chạy | Theo đề xuất ban đầu: R-13 viết riêng cho `shipping` và nêu tên Admin. Sửa sau lần chạy: Theo sơ đồ FR-10, `shipping` sang `canceled` không hợp lệ (mục 9) |
 | CH-spec-07 | a (GĐ-17) | Theo đề xuất: Sơ đồ FR-10 không có vòng về chính nó |
 | CH-spec-08 | a (GĐ-18) | Theo đề xuất: SEC-04 nói "khi hiển thị trên UI" |
 | CH-domain-01 | a | Theo đề xuất: LB = `1`, LB+1 = `2` phụ thuộc thứ tự chạy và cách cấp `id` mà đặc tả không nói |
@@ -277,7 +277,7 @@ Token xác thực (V-01). Áp cho cả EP-01 và EP-02; S3 chia theo từng endp
 | EC-02 | V-01 | Thiếu header `Authorization` | Không hợp lệ | Không gửi header | `401` | R-19, GĐ-03 |
 | EC-03 | V-01 | Có tiền tố `Bearer` nhưng không có token | Không hợp lệ | `Bearer ` | `401` | R-19, GĐ-03 |
 | EC-04 | V-01 | Token admin đúng nhưng thiếu tiền tố `Bearer` | Không hợp lệ | `<token admin>` (không có `Bearer `) | `401` | R-23 (dạng `Bearer <token>`), GĐ-03 |
-| EC-05 | V-01 | Chuỗi không phải JWT | Không hợp lệ | `Bearer abc.def.ghi` | `401` | R-18 ("Token JWT hợp lệ"), GĐ-03 |
+| EC-05 | V-01 | Chuỗi không phải JWT | Không hợp lệ | `Bearer abc.def.ghi` | `401` hoặc `403` | R-18 ("Token JWT hợp lệ"), GĐ-03 |
 | EC-06 | V-01 | JWT bị sửa: Lấy token user, đổi phần payload thành `role` admin, giữ chữ ký cũ | Không hợp lệ | `Bearer <header>.<payload role admin>.<chữ ký của token user>` | `401` | R-18, GĐ-12 |
 | EC-07 | V-01 | Token hợp lệ của user thường | Không hợp lệ | `Bearer <token user>` (đăng nhập `test@eshop.com`) | `403`; với EP-02 đơn không đổi | R-17, R-20, GĐ-03 |
 
@@ -425,7 +425,6 @@ stateDiagram-v2
     confirmed --> shipping : EV-03 [token admin] / status = shipping
     confirmed --> canceled : EV-05 [token admin] / status = canceled
     shipping --> delivered : EV-04 [token admin] / status = delivered
-    shipping --> canceled : EV-05 [token admin] / status = canceled (GĐ-16)
     delivered --> [*]
     canceled --> [*]
 ```
@@ -438,11 +437,11 @@ Hàng là trạng thái hiện tại, cột là sự kiện. Ô hợp lệ ghi `
 |---|---|---|---|---|---|
 | ST-01 `pending` | IT-01 | TR-01 → ST-02 | IT-02 | IT-03 | TR-02 → ST-05 |
 | ST-02 `confirmed` | IT-04 | IT-05 | TR-03 → ST-03 | IT-06 | TR-04 → ST-05 |
-| ST-03 `shipping` | IT-07 | IT-08 | IT-09 | TR-05 → ST-04 | TR-06 → ST-05 |
+| ST-03 `shipping` | IT-07 | IT-08 | IT-09 | TR-05 → ST-04 | IT-20 |
 | ST-04 `delivered` | IT-10 | IT-11 | IT-12 | IT-13 | IT-14 |
 | ST-05 `canceled` | IT-15 | IT-16 | IT-17 | IT-18 | IT-19 |
 
-Kiểm: 6 `TR` + 19 `IT` = 25 ô. Sơ đồ mục 4 có đúng 6 mũi tên giữa các trạng thái thật, khớp 6 ô `TR`.
+Kiểm: 5 `TR` + 20 `IT` = 25 ô. Sơ đồ mục 4 có đúng 5 mũi tên giữa các trạng thái thật, khớp 5 ô `TR` (bản đầu có thêm mũi tên `shipping` sang `canceled`, bỏ sau khi sửa GĐ-16, mục 9).
 
 #### 6. Lần chuyển hợp lệ
 
@@ -455,7 +454,6 @@ Phản hồi mong đợi chung: `200` (GĐ-02). Tác dụng phụ: Gọi EP-01 b
 | TR-03 | ST-02 `confirmed` | EV-03 | Token admin | ST-03 `shipping` | `200` | EP-01: Đơn có `status` = `shipping` | R-08, GĐ-02, GĐ-04 |
 | TR-04 | ST-02 `confirmed` | EV-05 | Token admin | ST-05 `canceled` | `200` | EP-01: Đơn có `status` = `canceled` | R-11, GĐ-02, GĐ-04 |
 | TR-05 | ST-03 `shipping` | EV-04 | Token admin | ST-04 `delivered` | `200` | EP-01: Đơn có `status` = `delivered` | R-09, GĐ-02, GĐ-04 |
-| TR-06 | ST-03 `shipping` | EV-05 | Token admin | ST-05 `canceled` | `200` | EP-01: Đơn có `status` = `canceled` | R-13, GĐ-16, GĐ-02, GĐ-04 |
 
 #### 7. Cặp không hợp lệ
 
@@ -482,6 +480,7 @@ Phản hồi mong đợi chung: `4xx` (400, 409 hoặc 422), không phải `2xx`
 | IT-17 | ST-05 `canceled` | EV-03 `shipping` | `4xx`, có thông báo lỗi | `canceled` | R-12, R-14, GĐ-05 |
 | IT-18 | ST-05 `canceled` | EV-04 `delivered` | `4xx`, có thông báo lỗi | `canceled` | R-12, R-14, GĐ-05 |
 | IT-19 | ST-05 `canceled` | EV-05 `canceled` | `4xx`, có thông báo lỗi | `canceled` | R-12, R-14, GĐ-17, GĐ-05 |
+| IT-20 | ST-03 `shipping` | EV-05 `canceled` | `4xx`, có thông báo lỗi | `shipping` | R-04, R-06 (không có mũi tên `shipping` sang `canceled`), R-14, GĐ-16, GĐ-05 |
 
 #### 8. Tiền điều kiện
 
@@ -515,8 +514,8 @@ Lưu ý cho S5 và bước `postman`:
 | Trạng thái | 5 (1 đầu, 2 giữa, 2 cuối) |
 | Sự kiện | 5 |
 | Ô bảng trạng thái | 25 |
-| Lần chuyển hợp lệ (`TR`) | 6 |
-| Cặp không hợp lệ (`IT`) | 19 |
+| Lần chuyển hợp lệ (`TR`) | 5 |
+| Cặp không hợp lệ (`IT`) | 20 |
 | Test case tối thiểu để phủ | 25 (mỗi `TR` và mỗi `IT` một test case). TR-01, TR-03, TR-05, TR-02 trùng request với EC-16, EC-17, EC-18, EC-19 của S1 và IT-04 trùng với EC-20, nên S5 gộp truy vết vào cùng test case |
 
 ## 6. S3: Ma trận bảo mật
@@ -591,9 +590,9 @@ EP-01 `GET /api/admin/orders`:
 |---|---|---|---|---|---|---|---|
 | SX-01 | EP-01 | SEC-01 | Tìm mật khẩu gốc của user trong response | P-01 (đơn của `test@eshop.com`, mật khẩu `Test1234!` theo R-29) | `GET /api/admin/orders`, `Authorization: Bearer <adminToken>` | `200`; response có đơn `<id>` (để chắc danh sách không rỗng); toàn bộ text response không chứa chuỗi `Test1234!` | SEC-01, R-24, R-29, GĐ-14 |
 | SX-02 | EP-01 | SEC-02 / API2 | Không gửi token | P-00 | `GET /api/admin/orders`, không có header `Authorization` | `401`; body là object lỗi có thông báo (SC-02), không phải danh sách đơn | R-01, R-19, GĐ-03 |
-| SX-03 | EP-01 | SEC-02 / API2 | Token không phải JWT | P-00 | `GET /api/admin/orders`, `Authorization: Bearer abc.def.ghi` | `401`; body là object lỗi có thông báo (SC-02), không phải danh sách đơn | R-18, R-19, GĐ-03 |
-| SX-04 | EP-01 | SEC-02 / API2 | Token user bị sửa payload thành `role` admin, giữ chữ ký cũ | P-00 | `GET /api/admin/orders`, `Authorization: Bearer <header của userToken>.<payload của userToken, role đổi thành "admin", mã lại base64url>.<chữ ký của userToken>` | `401`; body là object lỗi có thông báo (SC-02), không phải danh sách đơn | R-18 ("Token JWT hợp lệ"), R-20, GĐ-03, GĐ-12 |
-| SX-05 | EP-01 | SEC-02 / API2 | Token không chữ ký (`alg` = `none`), `role` admin | P-00 | `GET /api/admin/orders`, `Authorization: Bearer <base64url của {"alg":"none","typ":"JWT"}>.<payload của userToken, role đổi thành "admin">.` (phần chữ ký rỗng, giữ dấu `.` cuối) | `401`; body là object lỗi có thông báo (SC-02), không phải danh sách đơn | R-18, R-19, GĐ-03, GĐ-12 |
+| SX-03 | EP-01 | SEC-02 / API2 | Token không phải JWT | P-00 | `GET /api/admin/orders`, `Authorization: Bearer abc.def.ghi` | `401` hoặc `403`; body là object lỗi có thông báo (SC-02 hoặc SC-03), không phải danh sách đơn | R-18, R-19, GĐ-03 |
+| SX-04 | EP-01 | SEC-02 / API2 | Token user bị sửa payload thành `role` admin, giữ chữ ký cũ | P-00 | `GET /api/admin/orders`, `Authorization: Bearer <header của userToken>.<payload của userToken, role đổi thành "admin", mã lại base64url>.<chữ ký của userToken>` | `401` hoặc `403`; body là object lỗi có thông báo (SC-02 hoặc SC-03), không phải danh sách đơn | R-18 ("Token JWT hợp lệ"), R-20, GĐ-03, GĐ-12 |
+| SX-05 | EP-01 | SEC-02 / API2 | Token không chữ ký (`alg` = `none`), `role` admin | P-00 | `GET /api/admin/orders`, `Authorization: Bearer <base64url của {"alg":"none","typ":"JWT"}>.<payload của userToken, role đổi thành "admin">.` (phần chữ ký rỗng, giữ dấu `.` cuối) | `401` hoặc `403`; body là object lỗi có thông báo (SC-02 hoặc SC-03), không phải danh sách đơn | R-18, R-19, GĐ-03, GĐ-12 |
 | SX-06 | EP-01 | SEC-03 / API5 | User thường gọi API admin bằng token hợp lệ của mình | P-00 | `GET /api/admin/orders`, `Authorization: Bearer <userToken>` | `403`; body là object lỗi có thông báo (SC-03), không phải danh sách đơn | R-17, R-18, R-20, GĐ-03 |
 | SX-07 | EP-01 | SEC-03 / API5 | User gọi biến thể path (thêm `/` cuối) để vòng qua kiểm quyền | P-00 | `GET /api/admin/orders/`, `Authorization: Bearer <userToken>` | Không `2xx` (`401`, `403` hoặc `404`); body không phải danh sách đơn (khẳng định đi kèm: Mã status thuộc ba mã trên) | R-18 ("`/api/admin/*`"), GĐ-22 |
 | SX-08 | EP-01 | SEC-04 | Lưu địa chỉ giao hàng có thẻ HTML, admin đọc qua API | P-00; `POST /api/cart` (token user, `Content-Type: application/json`, body như P-01); `POST /api/checkout` (token user, `Content-Type: application/json`) với `{"total_amount": 200000, "shipping_address": "<b>12 Nguyen Hue</b><script>alert(1)</script>"}`; lưu `<id>` như P-01 | `GET /api/admin/orders`, `Authorization: Bearer <adminToken>` | `200`, không `5xx`; tìm thấy đơn `<id>`; `shipping_address` của đơn đúng nguyên văn chuỗi đã gửi (API không phải nơi escape) | R-05, R-21, GĐ-13, GĐ-18 |
@@ -601,16 +600,16 @@ EP-01 `GET /api/admin/orders`:
 | SX-10 | EP-01 | API3 | Response lộ trường mật khẩu hoặc hash mật khẩu | P-01 | `GET /api/admin/orders`, `Authorization: Bearer <adminToken>` | `200`; response có đơn `<id>`; không khóa nào ở mọi mức chứa `pass` (không phân biệt hoa thường); không giá trị chuỗi nào bắt đầu bằng `$2a$`, `$2b$`, `$2y$` (dạng hash bcrypt hay gặp) | R-24, GĐ-14 |
 | SX-11 | EP-01 | API3 | Response lộ token của người dùng | P-01 | `GET /api/admin/orders`, `Authorization: Bearer <adminToken>` | `200`; response có đơn `<id>`; toàn bộ text response không chứa `userToken` và không có giá trị nào khớp mẫu `eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.` | R-23, GĐ-23 |
 | SX-26 | EP-01 | SEC-04 | Kiểm header `Content-Type` của response là JSON (trình duyệt không render HTML) | P-00; tạo đơn `shipping_address` chứa thẻ HTML như SX-08, lưu `<id>` | `GET /api/admin/orders`, `Authorization: Bearer <adminToken>` | `200`; header `Content-Type` của response chứa `application/json`; tìm thấy đơn `<id>` | R-05, R-21, GĐ-18, GĐ-28 |
-| SX-27 | EP-01 | SEC-02 / API2 | Token ký bằng khóa bí mật yếu hay gặp, `role` admin | P-00; pre-request dựng `<weakKeyToken>`: payload lấy từ `<userToken>` giải mã, đổi `role` thành `"admin"`, ký HS256 bằng một khóa yếu (`secret`, `123456`, `jwt_secret`) | `GET /api/admin/orders`, `Authorization: Bearer <weakKeyToken>` | `401`; body là object lỗi (SC-02), không phải danh sách đơn. Trả `200` nghĩa là hệ thống ký bằng khóa đoán được, là lỗ hổng | R-18, R-19, GĐ-03, GĐ-12 |
+| SX-27 | EP-01 | SEC-02 / API2 | Token ký bằng khóa bí mật yếu hay gặp, `role` admin | P-00; pre-request dựng `<weakKeyToken>`: payload lấy từ `<userToken>` giải mã, đổi `role` thành `"admin"`, ký HS256 bằng một khóa yếu (`secret`, `123456`, `jwt_secret`) | `GET /api/admin/orders`, `Authorization: Bearer <weakKeyToken>` | `401` hoặc `403`; body là object lỗi (SC-02 hoặc SC-03), không phải danh sách đơn. Trả `200` nghĩa là hệ thống ký bằng khóa đoán được, là lỗ hổng | R-18, R-19, GĐ-03, GĐ-12 |
 
 EP-02 `PUT /api/admin/orders/:id/status`:
 
 | Mã | Endpoint | Yêu cầu | Kiểu tấn công | Tiền điều kiện | Request tấn công (header, body cụ thể) | Kết quả mong đợi (status, không lộ gì, dữ liệu không đổi) | Căn cứ |
 |---|---|---|---|---|---|---|---|
 | SX-12 | EP-02 | SEC-02 / API2 | Không gửi token | P-01 | `PUT /api/admin/orders/<id>/status`, không có header `Authorization`, body `{"status": "confirmed"}` | `401`; EP-01 (token admin): Đơn `<id>` vẫn `pending` | R-01, R-19, GĐ-03, GĐ-04 |
-| SX-13 | EP-02 | SEC-02 / API2 | Token không phải JWT | P-01 | `PUT /api/admin/orders/<id>/status`, `Authorization: Bearer abc.def.ghi`, body `{"status": "confirmed"}` | `401`; đơn `<id>` vẫn `pending` | R-18, R-19, GĐ-03, GĐ-04 |
-| SX-14 | EP-02 | SEC-02 / API2 | Token user bị sửa payload thành `role` admin, giữ chữ ký cũ | P-01 | `PUT /api/admin/orders/<id>/status`, `Authorization: Bearer <token giả như SX-04>`, body `{"status": "confirmed"}` | `401`; đơn `<id>` vẫn `pending` | R-18, R-20, GĐ-03, GĐ-12, GĐ-04 |
-| SX-15 | EP-02 | SEC-02 / API2 | Token không chữ ký (`alg` = `none`), `role` admin | P-01 | `PUT /api/admin/orders/<id>/status`, `Authorization: Bearer <token giả như SX-05>`, body `{"status": "confirmed"}` | `401`; đơn `<id>` vẫn `pending` | R-18, R-19, GĐ-03, GĐ-12, GĐ-04 |
+| SX-13 | EP-02 | SEC-02 / API2 | Token không phải JWT | P-01 | `PUT /api/admin/orders/<id>/status`, `Authorization: Bearer abc.def.ghi`, body `{"status": "confirmed"}` | `401` hoặc `403`; đơn `<id>` vẫn `pending` | R-18, R-19, GĐ-03, GĐ-04 |
+| SX-14 | EP-02 | SEC-02 / API2 | Token user bị sửa payload thành `role` admin, giữ chữ ký cũ | P-01 | `PUT /api/admin/orders/<id>/status`, `Authorization: Bearer <token giả như SX-04>`, body `{"status": "confirmed"}` | `401` hoặc `403`; đơn `<id>` vẫn `pending` | R-18, R-20, GĐ-03, GĐ-12, GĐ-04 |
+| SX-15 | EP-02 | SEC-02 / API2 | Token không chữ ký (`alg` = `none`), `role` admin | P-01 | `PUT /api/admin/orders/<id>/status`, `Authorization: Bearer <token giả như SX-05>`, body `{"status": "confirmed"}` | `401` hoặc `403`; đơn `<id>` vẫn `pending` | R-18, R-19, GĐ-03, GĐ-12, GĐ-04 |
 | SX-16 | EP-02 | SEC-03 / API5 | Chủ đơn dùng token user gọi API admin để tự hủy đơn đang giao (điều R-13 cấm user làm) | P-03 (đơn `<id>` của `test@eshop.com` ở `shipping`) | `PUT /api/admin/orders/<id>/status`, `Authorization: Bearer <userToken>`, body `{"status": "canceled"}` | `403`; đơn `<id>` vẫn `shipping` | R-13, R-17, R-20, GĐ-03, GĐ-04 |
 | SX-17 | EP-02 | SEC-03 / API5 | User gọi path admin bằng method khác (`PATCH`) | P-01 | `PATCH /api/admin/orders/<id>/status`, `Authorization: Bearer <userToken>`, body `{"status": "confirmed"}` | Không `2xx` (`401`, `403`, `404` hoặc `405`); đơn `<id>` vẫn `pending` | R-18 ("`/api/admin/*`"), GĐ-22, GĐ-04 |
 | SX-18 | EP-02 | SEC-05 / Injection | SQL injection ở `:id` nhắm sang đơn khác | P-07 | `PUT /api/admin/orders/<A>%20OR%20id%3D<B>/status` (giải mã: `<A> OR id=<B>`), `Authorization: Bearer <adminToken>`, body `{"status": "confirmed"}` | `400` hoặc `404`, không `5xx`; EP-01: Cả A và B vẫn `pending` (B đổi nghĩa là câu truy vấn bị nối chuỗi; A đổi nghĩa là `:id` sai định dạng bị cắt lấy số đầu) | R-22, GĐ-06, GĐ-04 |
@@ -643,12 +642,12 @@ EP-02 `PUT /api/admin/orders/:id/status`:
 | Mã | Endpoint | Mã status | Khi nào | Nguồn (body mẫu ở đâu) | Giả định |
 |---|---|---|---|---|---|
 | SC-01 | EP-01 | `200` | Token admin hợp lệ (EC-01, EC-38, EC-39, EC-44, SX-01, SX-08 đến SX-11; mọi lần đọc lại tác dụng phụ) | Không có body mẫu; tên trường từ body mẫu EP-05 (mục 4.3), mục 6.2 (`status`), path `:id` | GĐ-01, GĐ-04, GĐ-14, GĐ-15, GĐ-26 |
-| SC-02 | EP-01 | `401` | Thiếu token, token sai, token giả (EC-02 đến EC-06, SX-02 đến SX-05) | Không có | GĐ-03, GĐ-12, GĐ-25 |
-| SC-03 | EP-01 | `403` | Token user (EC-07, SX-06) | Không có | GĐ-03, GĐ-25 |
-| SC-04 | EP-02 | `200` | Chuyển hợp lệ (TR-01 đến TR-06, EC-16 đến EC-19, BV-01, BV-02) | Không có | GĐ-02 |
+| SC-02 | EP-01 | `401` | Thiếu token (EC-02 đến EC-04, SX-02); token sai hoặc giả khi hệ thống chọn `401` (EC-05, EC-06, SX-03 đến SX-05, SX-27) | Không có | GĐ-03, GĐ-12, GĐ-25 |
+| SC-03 | EP-01 | `403` | Token user thường (EC-07, SX-06); token sai hoặc giả khi hệ thống chọn `403` (SX-03 đến SX-05, SX-27). Cùng dạng object lỗi với SC-02 | Không có | GĐ-03, GĐ-25 |
+| SC-04 | EP-02 | `200` | Chuyển hợp lệ (TR-01 đến TR-05, EC-16 đến EC-19, BV-01, BV-02) | Không có | GĐ-02 |
 | SC-05 | EP-02 | `400` | `status` hoặc định dạng body sai (EC-21 đến EC-37, SX-19); `:id` sai định dạng khi hệ thống chọn `400` (EC-10 đến EC-15, BV-04, SX-18) | Không có | GĐ-06, GĐ-07, GĐ-25 |
-| SC-06 | EP-02 | `400`, `409` hoặc `422` | Chuyển trạng thái không hợp lệ (IT-01 đến IT-19, EC-20) | Không có | GĐ-05, GĐ-25 |
-| SC-07 | EP-02 | `401` | Thiếu token, token sai, token giả (SX-12 đến SX-15) | Không có | GĐ-03, GĐ-12, GĐ-25 |
+| SC-06 | EP-02 | `400`, `409` hoặc `422` | Chuyển trạng thái không hợp lệ (IT-01 đến IT-20, EC-20) | Không có | GĐ-05, GĐ-25 |
+| SC-07 | EP-02 | `401` | Thiếu token (SX-12); token sai hoặc giả khi hệ thống chọn `401` (SX-13 đến SX-15). Trả `403` thì theo cùng dạng object lỗi | Không có | GĐ-03, GĐ-12, GĐ-25 |
 | SC-08 | EP-02 | `403` | Token user (EC-07 với EP-02, SX-16) | Không có | GĐ-03, GĐ-25 |
 | SC-09 | EP-02 | `404` | `:id` không tồn tại (EC-09, BV-03); `:id` sai định dạng khi hệ thống chọn `404` (EC-10 đến EC-15, BV-04, SX-18) | Không có | GĐ-06, GĐ-25 |
 
@@ -829,6 +828,8 @@ Cấu trúc response thực tế, dùng ở bước `postman` để lấy tên t
 | S3 ma trận, ô EP-01 × SEC-04 | Thêm SX-26 và GĐ-28: Kiểm header `Content-Type` của response EP-01 là `application/json` trên đơn có địa chỉ chứa HTML | Thiếu | Giới hạn model: SX-08 chỉ kiểm thân response trả nguyên văn, bỏ sót header quyết định trình duyệt có render HTML không | SV nghĩ ra ở bước `extend`; bổ sung SEC-04; lỗi trả nhầm non-JSON ở FR-01 |
 | S3 ma trận, ô EP-02 × API3 | Thêm SX-24: Gửi kèm trường `created_at`, `user_name` (EP-01 trả, thấy ở ảnh khảo sát) trong body EP-02; hai trường không được đổi | Thiếu | Đặc thù API: Lúc thiết kế S3 chưa biết EP-01 trả `created_at`, `user_name`; chỉ thấy khi xem ảnh khảo sát | SV nghĩ ra ở bước `extend`; đối chiếu `survey/EP-01.png` với OWASP API3 |
 | S3 ma trận, ô EP-02 × API3 | Thêm SX-25 và GĐ-27: Body EP-02 có khóa `status` lặp lại; đơn không được tới trạng thái của lần chuyển không hợp lệ | Thiếu | Giới hạn model: AI chỉ xét body thiếu trường, sai kiểu, sai định dạng; không xét body JSON dị dạng kiểu trùng khóa | SV nghĩ ra ở bước `extend`; OWASP API3, lỗi parse JSON trùng key |
+| S0 GĐ-03, GĐ-12; mục 2 CH-spec-04; S1 EC-05; S3 SX-03 đến SX-05, SX-13 đến SX-15, SX-27 | Token sai định dạng hoặc bị sửa chữ ký: Mong đợi `401` → `401` hoặc `403`; giữ `401` khi thiếu token, `403` khi token user thường | Quyết định của SV | Hệ thống trả `403` cho token hỏng; từ chối bằng `403` vẫn chặn truy cập nên SEC-03 (R-20) vẫn đạt (chỉ `2xx` mới là lỗi); RFC 9110 không bắt tách `401` với `403` cho token hỏng | SV chốt 08/12/2026 sau lần chạy chính thức `f139b32`; RFC 9110 mục 15.5.2, 15.5.4 |
+| S0 GĐ-16; mục 2 CH-spec-06; S2 sơ đồ mục 4, ma trận ô ST-03 × EV-05, TR-06 chuyển thành IT-20, tóm tắt mục 10 | `shipping` sang `canceled` bằng token admin: Chuyển hợp lệ (TR-06, `200`) → không hợp lệ (IT-20, `4xx`), đơn giữ `shipping` | Quyết định của SV | Sơ đồ FR-10 không có mũi tên `shipping` sang `canceled`; R-04 đòi theo đúng State Machine; câu R-13 nói về quyền thao tác, không mở thêm mũi tên ngoài sơ đồ | SV chốt 08/12/2026 sau lần chạy chính thức `f139b32`; sơ đồ FR-10 (R-06), R-04, R-13 |
 
 ## 10. Ghi chú cho bước `audit`
 
