@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "23120061_HW06_Mock",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Small collection for a Postman mock server. Saved examples are real responses of the local EShop backend (commit 85af3ba). Run it on environment `local` against the backend, or on environment `mock`, whose `baseUrl` is the mock server URL, without a backend."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'X-Student-Id', value: pm.collectionVariables.get('studentId') });",
+          "console.log('X-Student-Id: ' + pm.request.headers.get('X-Student-Id') + ' -> ' + pm.request.method + ' ' + pm.variables.replaceIn(pm.request.url.toString()));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "studentId",
+      "value": "23120061"
+    }
+  ],
+  "item": [
+    {
+      "name": "MOCK Get product list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body is a non-empty product list', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an('array').that.is.not.empty;",
+              "  body.forEach((p) => pm.expect(p).to.include.all.keys('id', 'name', 'price'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "200 product list",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"iPhone 15 Pro Max\",\n    \"price\": 30000000,\n    \"description\": \"Điện thoại cao cấp của Apple\",\n    \"imageUrl\": \"https://placehold.co/300x300/png?text=iPhone+15\",\n    \"category_id\": 1\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Samsung Galaxy S24 Ultra\",\n    \"price\": 28000000,\n    \"description\": \"Màn hình hiển thị xuất sắc, camera siêu zoom\",\n    \"imageUrl\": \"https://placehold.co/300x300/png?text=Samsung+S24\",\n    \"category_id\": 1\n  },\n  {\n    \"id\": 3,\n    \"name\": \"MacBook Pro M3\",\n    \"price\": 45000000,\n    \"description\": \"Laptop chuyên nghiệp mạnh mẽ\",\n    \"imageUrl\": \"https://placehold.co/300x300/png?text=Macbook+Pro\",\n    \"category_id\": 2\n  },\n  {\n    \"id\": 4,\n    \"name\": \"Tai nghe AirPods Pro 2\",\n    \"price\": 6000000,\n    \"description\": \"Chống ồn chủ động xuất sắc\",\n    \"imageUrl\": \"https://placehold.co/300x300/png?text=AirPods+Pro\",\n    \"category_id\": 3\n  },\n  {\n    \"id\": 5,\n    \"name\": \"Bàn phím cơ Keychron Q1\",\n    \"price\": 4000000,\n    \"description\": \"Gõ cực sướng, thiết kế kim loại\",\n    \"imageUrl\": \"https://placehold.co/300x300/png?text=Keychron+Q1\",\n    \"category_id\": 3\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "MOCK Register a new user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Mock Sample\",\n  \"email\": \"mock_sample_{{$timestamp}}@test.com\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "register"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body has message and id', () => pm.expect(pm.response.json()).to.include.all.keys('message', 'id'));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "200 registered",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mock Sample\",\n  \"email\": \"mock_sample_{{$timestamp}}@test.com\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\n  \"message\": \"User registered successfully\",\n  \"id\": 3\n}"
+        }
+      ]
+    },
+    {
+      "name": "MOCK Get cart without token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 401', () => pm.response.to.have.status(401));",
+              "pm.test('body has error', () => pm.expect(pm.response.json()).to.have.property('error'));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "401 no token",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart"
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\n  \"error\": \"Unauthorized\"\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "23120061_HW06_DataDriven",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Data-driven run of FR-01 domain test cases. Run with Collection Runner or `newman run ... -d postman/data/fr01_register.csv` on environment `local`. Each data row is one existing FR-01 test case (column `tc`); not counted as new test cases."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'X-Student-Id', value: pm.collectionVariables.get('studentId') });",
+          "console.log('X-Student-Id: ' + pm.request.headers.get('X-Student-Id') + ' -> ' + pm.request.method + ' ' + pm.variables.replaceIn(pm.request.url.toString()));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "studentId",
+      "value": "23120061"
+    }
+  ],
+  "item": [
+    {
+      "name": "FR-01 Register data-driven",
+      "item": [
+        {
+          "name": "DD Register with data row",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Each run gets fresh emails: the data file writes {rand} where a unique part is needed,",
+                  "// so rows with a well-formed email never collide with accounts from an earlier run.",
+                  "const rand = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);",
+                  "const fill = (v) => String(v).split('{rand}').join(rand);",
+                  "pm.variables.set('ddName', fill(pm.iterationData.get('name')));",
+                  "pm.variables.set('ddEmail', fill(pm.iterationData.get('email')));",
+                  "pm.variables.set('ddPassword', pm.iterationData.get('password'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tc = pm.iterationData.get('tc');",
+                  "const expected = String(pm.iterationData.get('expected'));",
+                  "if (expected === '4xx') {",
+                  "  pm.test(tc + ' status 4xx (400-499)', () => pm.expect(pm.response.code).to.be.within(400, 499));",
+                  "} else {",
+                  "  pm.test(tc + ' status ' + expected, () => pm.expect(pm.response.code).to.eql(Number(expected)));",
+                  "}",
+                  "pm.test(tc + ' not 5xx', () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{ddName}}\",\n  \"email\": \"{{ddEmail}}\",\n  \"password\": \"{{ddPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

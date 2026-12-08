@@ -1,0 +1,23 @@
+tc,name,email,password,expected
+FR01-D-01,Nguyen Van A {rand} D01,d01_{rand}@test.com,Password123!,200
+FR01-D-02,Nguyễn Văn Á {rand} D02,d02_{rand}@test.com,Password123!,200
+FR01-D-03,A,a@t{rand}d03.com,Pass123@,200
+FR01-D-04,AB,ab@t{rand}d04.com,Pass1234$,200
+FR01-D-05,Nguyen Van A {rand} D05,d05_{rand}@test.com,PAssword123%,200
+FR01-D-06,Nguyen Van A {rand} D06,d06_{rand}@test.com,PASSWORd123*,200
+FR01-D-07,Nguyen Van A {rand} D07,d07_{rand}@test.com,PASSWOrd123?,200
+FR01-D-08,Nguyen Van A {rand} D08,d08_{rand}@test.com,Password1&,200
+FR01-D-09,Nguyen Van A {rand} D09,d09_{rand}@test.com,Password12!,200
+FR01-D-10,Nguyen Van A {rand} D10,d10_{rand}@test.com,Password123!@,200
+FR01-D-20,Nguyen Van A {rand} D20,d20_{rand}test.com,Password123!,4xx
+FR01-D-21,Nguyen Van A {rand} D21,d21_{rand}@x@test.com,Password123!,4xx
+FR01-D-22,Nguyen Van A {rand} D22,@t{rand}d22.com,Password123!,4xx
+FR01-D-23,Nguyen Van A {rand} D23,d23_{rand}@,Password123!,4xx
+FR01-D-24,Nguyen Van A {rand} D24,d24_{rand}@test,Password123!,4xx
+FR01-D-25,Nguyen Van A {rand} D25,d25 {rand}@test.com,Password123!,4xx
+FR01-D-30,Nguyen Van A {rand} D30,d30_{rand}@test.com,Pass12!,4xx
+FR01-D-31,Nguyen Van A {rand} D31,d31_{rand}@test.com,password123!,4xx
+FR01-D-32,Nguyen Van A {rand} D32,d32_{rand}@test.com,PASSWORD123!,4xx
+FR01-D-33,Nguyen Van A {rand} D33,d33_{rand}@test.com,Password!,4xx
+FR01-D-34,Nguyen Van A {rand} D34,d34_{rand}@test.com,Password123,4xx
+FR01-D-35,Nguyen Van A {rand} D35,d35_{rand}@test.com,Password123#,4xx
