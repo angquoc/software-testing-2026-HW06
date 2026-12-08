@@ -1,0 +1,77 @@
+name: API tests (Newman)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'postman/**'
+      - 'ci/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout test repo
+        uses: actions/checkout@v4
+
+      # The SUT is pinned to the commit the official runs were made against.
+      - name: Checkout EShop SUT
+        uses: actions/checkout@v4
+        with:
+          repository: ttbhanh/eshop-sut
+          ref: 85af3ba875c88283615e22cb108f13e2fccaf0e9
+          path: sut
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install SUT backend
+        run: npm ci
+        working-directory: sut/backend
+
+      - name: Install Newman
+        run: npm ci
+
+      - name: Build CI collection from the regression list
+        run: node ci/build_ci_collection.js postman/23120061_HW06_EShop.postman_collection.json ci/regression_cases.txt ci-collection.json
+
+      # One fresh backend per feature folder, as in the official runs: the server reseeds its
+      # database on start, and some cases assume a clean state (e.g. no orders yet).
+      - name: Run Newman per feature on a fresh backend
+        run: |
+          set +e  # keep running the other folders when one fails; exit status is set at the end
+          mkdir -p reports-ci
+          status=0
+          for folder in "FR-01 Register" "FR-07 Cart" "FR-18 Orders admin"; do
+            tag="${folder%% *}"
+            (cd sut/backend && node server.js > "../../reports-ci/backend_${tag}.log" 2>&1) &
+            for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/api/products && break; sleep 1; done
+            echo "::group::Newman ${folder}"
+            npx newman run ci-collection.json -e postman/local.postman_environment.json \
+              --folder "${folder}" -r cli,htmlextra \
+              --reporter-htmlextra-export "reports-ci/${tag}_ci.html" \
+              --reporter-cli-no-console | tee "reports-ci/${tag}_cli.txt"
+            code=${PIPESTATUS[0]}
+            echo "::endgroup::"
+            {
+              echo "### ${folder}: exit ${code}"
+              echo '```'
+              grep -E '│ *(requests|test-scripts|assertions) ' "reports-ci/${tag}_cli.txt"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            [ "$code" -ne 0 ] && status=1
+            pkill -f 'node server.js'
+            sleep 1
+          done
+          exit $status
+
+      - name: Upload Newman reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-reports
+          path: reports-ci/
