@@ -8,7 +8,7 @@ File: [`.github/workflows/api-tests.yml`](../.github/workflows/api-tests.yml).
 
 | Mục | Cấu hình |
 |---|---|
-| Khi nào chạy | Push lên `main` có đổi `postman/**`, `ci/**` hoặc `.github/workflows/**`; chạy tay (`workflow_dispatch`); mỗi ngày lúc 08:00 giờ Việt Nam (`schedule`, cron `0 1 * * *` theo UTC), thay cho Postman monitor vì monitor cần gói trả phí |
+| Khi nào chạy | Push lên `main` có đổi `postman/**`, `ci/**` hoặc `.github/workflows/**`; chạy tay (`workflow_dispatch`); mỗi ngày lúc 08:00 giờ Việt Nam (`schedule`, cron `0 1 * * *` theo UTC). Postman monitor chỉ gọi được mock server (`reports/postman_features.md` mục 3), nên lịch này là phần chạy định kỳ trên hệ thống thật |
 | Máy chạy | `ubuntu-latest`, Node 24 |
 | SUT | Checkout `ttbhanh/eshop-sut` đúng commit `85af3ba`, là bản đã dùng cho các lần chạy chính thức. Cài backend bằng `npm ci` |
 | Công cụ | Newman 6.2.3 và `newman-reporter-htmlextra`, cài bằng `npm ci` từ `package-lock.json` của repo |
