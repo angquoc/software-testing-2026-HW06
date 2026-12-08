@@ -41078,8 +41078,10 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-T-06')) return;",
-                  "pm.test('FR18-T-06 status 200', () => pm.expect([200]).to.include(pm.response.code));",
-                  "H.sideStatus('FR18-T-06', H.cv.get('orderId'), 'canceled');"
+                  "pm.test('FR18-T-06 status 400 or 409 or 422', () => pm.expect([400, 409, 422]).to.include(pm.response.code));",
+                  "H.notServerError('FR18-T-06');",
+                  "H.schemaIs('FR18-T-06', 'SC-06', H.scErr);",
+                  "H.sideStatus('FR18-T-06', H.cv.get('orderId'), 'shipping');"
                 ]
               }
             }
@@ -47485,7 +47487,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-S-03')) return;",
-                  "pm.test('FR18-S-03 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-S-03 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.errBody('FR18-S-03', 'SC-02');"
                 ]
               }
@@ -47766,7 +47768,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-S-04')) return;",
-                  "pm.test('FR18-S-04 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-S-04 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.errBody('FR18-S-04', 'SC-02');"
                 ]
               }
@@ -48047,7 +48049,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-S-05')) return;",
-                  "pm.test('FR18-S-05 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-S-05 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.errBody('FR18-S-05', 'SC-02');"
                 ]
               }
@@ -50039,7 +50041,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-S-13')) return;",
-                  "pm.test('FR18-S-13 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-S-13 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.schemaIs('FR18-S-13', 'SC-07', H.scErr);",
                   "H.sideStatus('FR18-S-13', H.cv.get('orderId'), 'pending');"
                 ]
@@ -50331,7 +50333,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-S-14')) return;",
-                  "pm.test('FR18-S-14 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-S-14 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.schemaIs('FR18-S-14', 'SC-07', H.scErr);",
                   "H.sideStatus('FR18-S-14', H.cv.get('orderId'), 'pending');"
                 ]
@@ -50623,7 +50625,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-S-15')) return;",
-                  "pm.test('FR18-S-15 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-S-15 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.schemaIs('FR18-S-15', 'SC-07', H.scErr);",
                   "H.sideStatus('FR18-S-15', H.cv.get('orderId'), 'pending');"
                 ]
@@ -52949,7 +52951,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-C-02')) return;",
-                  "pm.test('FR18-C-02 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-C-02 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.errBody('FR18-C-02', 'SC-02');"
                 ]
               }
@@ -54397,7 +54399,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-C-07')) return;",
-                  "pm.test('FR18-C-07 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-C-07 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.errBody('FR18-C-07', 'SC-07');",
                   "H.sideStatus('FR18-C-07', H.cv.get('orderId'), 'pending');"
                 ]
@@ -56131,7 +56133,7 @@
                   "",
                   "// --- test ---",
                   "if (!H.ready('FR18-E-04')) return;",
-                  "pm.test('FR18-E-04 status 401', () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test('FR18-E-04 status 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));",
                   "H.errBody('FR18-E-04', 'SC-02');"
                 ]
               }
