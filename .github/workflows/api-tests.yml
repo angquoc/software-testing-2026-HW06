@@ -8,6 +8,9 @@ on:
       - 'ci/**'
       - '.github/workflows/**'
   workflow_dispatch:
+  # Daily run in place of a Postman monitor (monitors need a paid plan): 01:00 UTC = 08:00 UTC+7.
+  schedule:
+    - cron: '0 1 * * *'
 
 jobs:
   newman:
