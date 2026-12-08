@@ -836,3 +836,14 @@ Không sửa S5 ở bước này. Đối chiếu thay đổi ở mục 9 với `
 
 - FR18-S-21 (SX-21): S5 chưa có kiểm trực tiếp `user_id`; cần bản sửa ở bước `audit`.
 - Thay đổi theo `L-02` (P-00, P-01, P-06, SX-08), `L-03` (SX-02 đến SX-07, EC-09, EC-44) và SX-22: S5 đã viết theo các bài học này và theo ghi chú SX-22 của sinh viên (FR18-S-02 đến FR18-S-07, FR18-D-04, FR18-D-34, FR18-S-22, mục 3 của S5), nên không cần sửa vì các thay đổi này.
+
+## 11. Thay đổi collection sau chạy thử (bước `run`)
+
+Chạy thử bằng Newman trên bản hệ thống đang chạy ở `localhost:3000` (AI chạy khi sinh viên nhờ, ghi ra thư mục tạm, không phải lần chính thức). Chỉ sửa lỗi của chính collection; không nới kết quả mong đợi của bất kỳ test case nào.
+
+| Request | Trước → sau | Lý do | Căn cứ (test fail) |
+|---|---|---|---|
+| Mọi request của folder FR-18 (trừ `SETUP`), 99 request | Khối helper `H` chỉ có ở pre-request → dán nguyên khối `H` vào cả script test | Trong Newman, `const H` khai ở pre-request không sang được scope của script test, nên mọi script test báo `H is not defined` (đúng như folder FR-07 cũng nhúng `H` ở cả hai script) | Chạy thử lần 1: toàn bộ assertion lỗi `H is not defined` |
+| 14 request đọc hoặc sửa đơn bằng quyền admin ở đường đi thuận (FR18-D-01, D-30, D-31, D-33, D-34, D-35, S-01, S-08, S-09, S-10, S-11, C-01, E-03, E-07) | Request chính thiếu header token → thêm `Authorization: Bearer {{adminToken}}` | Các request này gọi EP-01 hoặc EP-02 với vai admin nhưng thiếu header token, bị hệ thống trả `401`; đây là lỗi collection, không phải hệ thống | Chạy thử lần 2: 14 request nhận `401` ở bước đọc hoặc sửa đơn |
+
+Các test fail còn lại được **giữ nguyên** là ứng viên bug (hệ thống trả khác đặc tả hoặc khác giả định đã chốt), không sửa expected. Phân loại chính thức (bug / test sai / môi trường) để lại cho `04_results.md` ở lần chạy chính thức sau khi restart hệ thống. Riêng FR18-D-34 báo lỗi tiền điều kiện ở lần chạy thử là do hệ thống chưa restart (đã có đơn sẵn), không phải fail thật; chạy đầu folder sau restart sẽ qua.
