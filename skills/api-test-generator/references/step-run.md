@@ -29,4 +29,6 @@ python -I <skill>/scripts/summarize_newman.py <report>.json --md
 
 Chỉ ghi số đã in ra từ script; nguyên nhân chưa có bằng chứng ghi là giả thuyết.
 
+Nếu sinh viên đổi giả định sau khi xem kết quả: Làm theo `L-06` (`lessons.md`). Các ca fail vì giả định cũ ghi phân loại "test sai", nêu giả định đã đổi; report giữ nguyên.
+
 Commit: `[<phạm vi>][run] Add official Newman run and HTML report`.
