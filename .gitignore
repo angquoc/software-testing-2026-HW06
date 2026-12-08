@@ -39,3 +39,9 @@ git_log.txt
 
 # Chạy thử Newman của AI (không phải kết quả chính thức)
 _try/
+
+# Report JSON quá giới hạn 100 MB của GitHub: Bản nén reports/newman/FR-07_run.zip đã commit
+reports/newman/FR-07_run.json
+
+# Report JSON quá giới hạn 100 MB của GitHub: Bản nén reports/newman/FR-18_run.zip đã commit
+reports/newman/FR-18_run.json
