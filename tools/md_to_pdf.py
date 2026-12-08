@@ -86,8 +86,12 @@ def normalize_nested_lists(text):
 def convert(md_path, exe):
     text = normalize_nested_lists(open(md_path, encoding="utf-8").read())
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists", "toc"])
+    # Test case bảo mật chép payload XSS ra ngoài code span; markdown giữ nguyên thẻ thô, Chrome chạy alert() và treo
+    # lúc in. Hiện payload thành chữ, và CSP chặn mọi script còn sót.
+    body = re.sub(r"<(/?script)", lambda m: "&lt;" + m.group(1), body, flags=re.I)
     title = html.escape(os.path.basename(md_path))
-    page = f'<!doctype html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head><body>{body}</body></html>'
+    csp = """<meta http-equiv="Content-Security-Policy" content="script-src 'none'">"""
+    page = f'<!doctype html><html><head><meta charset="utf-8">{csp}<title>{title}</title><style>{CSS}</style></head><body>{body}</body></html>'
     # HTML tạm đặt cạnh file MD để đường dẫn ảnh tương đối vẫn đúng
     fd, tmp = tempfile.mkstemp(suffix=".html", dir=os.path.dirname(md_path))
     with os.fdopen(fd, "w", encoding="utf-8") as f:
