@@ -83,8 +83,24 @@ def normalize_nested_lists(text):
     return "\n".join(out)
 
 
+HASH_AT_START = re.compile(r"^(\s*(?:[-*+]|\d+\.)?\s*)#(?=[^#\s])")
+
+
+def escape_issue_numbers(text):
+    """python-markdown coi "#125 ..." ở đầu dòng (kể cả sau dấu gạch đầu dòng) là tiêu đề dù không có dấu cách,
+    nên số issue in thành chữ to và mất dấu #. GitHub thì không. Thoát dấu # đó; bỏ qua khối code."""
+    out, fence = [], False
+    for line in text.split("\n"):
+        if line.lstrip().startswith(("```", "~~~")):
+            fence = not fence
+        elif not fence:
+            line = HASH_AT_START.sub(lambda m: m.group(1) + "\\#", line)
+        out.append(line)
+    return "\n".join(out)
+
+
 def convert(md_path, exe):
-    text = normalize_nested_lists(open(md_path, encoding="utf-8").read())
+    text = escape_issue_numbers(normalize_nested_lists(open(md_path, encoding="utf-8").read()))
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists", "toc"])
     # Test case bảo mật chép payload XSS ra ngoài code span; markdown giữ nguyên thẻ thô, Chrome chạy alert() và treo
     # lúc in. Hiện payload thành chữ, và CSP chặn mọi script còn sót.
