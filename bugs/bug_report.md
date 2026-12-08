@@ -26,4 +26,28 @@ Ghi chú:
 - Issue cũ đã thêm label `hw: HW06`, để trang Issues lọc theo `hw: HW06` có đủ bug của HW06.
 - #125 nằm ngoài nhóm endpoint của FR-01. Sinh viên chọn báo vì FR-19 chưa có người nhận và chưa có issue nào cho lỗi này.
 
+## FR-07 Giỏ hàng
+
+- Lần chạy: Newman chính thức 08/12/2026 01:03, EShop commit `85af3ba`, `reports/newman/FR-07_run.html`. Chi tiết từng test case: `features/B_FR-07_GioHang/04_results.md`.
+- Đăng issue và bình luận: 08/12/2026.
+- 39 test case fail, đều do hệ thống sai đặc tả: 36 test case vào 5 issue cũ (bình luận), 3 test case vào 3 issue mới.
+
+| Issue | Feature | Mã test case | Tóm tắt | Severity | Mới / bình luận |
+|---|---|---|---|---|---|
+| [#126](https://github.com/angquoc/software-testing-2026-HW02-group/issues/126) | FR-07 | FR07-S-12 | `POST /api/cart`: JSON hỏng trả 400 kèm trang lỗi HTML có stack trace và đường dẫn tệp | Medium | Mới |
+| [#127](https://github.com/angquoc/software-testing-2026-HW02-group/issues/127) | FR-07 | FR07-E-04 | `POST /api/cart`: Body gửi với `Content-Type: text/plain` trả 200 và thêm phần tử `null` vào giỏ | Medium | Mới |
+| [#128](https://github.com/angquoc/software-testing-2026-HW02-group/issues/128) | FR-07 | FR07-E-07 | `POST /api/cart`: Giỏ lưu nguyên trường lạ client gửi (`total_amount`, `discount`, `role`) | Medium | Mới |
+| [#67](https://github.com/angquoc/software-testing-2026-HW02-group/issues/67#issuecomment-7504152440) | FR-07 | FR07-D-26 đến FR07-D-31, FR07-T-09, FR07-E-03 | Nhận `quantity` âm, 0, thập phân, chuỗi, `null`, thiếu, kể cả khi thêm lại sản phẩm đã có | High | Bình luận |
+| [#68](https://github.com/angquoc/software-testing-2026-HW02-group/issues/68#issuecomment-7504152923) | FR-07 | FR07-D-15 đến FR07-D-25, FR07-S-03, FR07-S-05, FR07-S-11 | Giỏ lưu `name`, `price` client gửi (tên giả, `<script>`, chuỗi SQLi, giá lệch 1, 0, âm, chuỗi, thiếu) | High | Bình luận |
+| [#69](https://github.com/angquoc/software-testing-2026-HW02-group/issues/69#issuecomment-7504153514) | FR-07 | FR07-D-10 đến FR07-D-14, FR07-D-32, FR07-D-33, FR07-C-04, FR07-S-04 | Nhận `id` không tồn tại (999999, 0), thiếu, `null`, chuỗi, thập phân, chuỗi SQLi; body `{}`, `[]` | High | Bình luận |
+| [#70](https://github.com/angquoc/software-testing-2026-HW02-group/issues/70#issuecomment-7504154129) | FR-07 | FR07-T-05, FR07-E-02, FR07-E-05 | Thêm lại sản phẩm đã có tạo dòng mới, không cộng số lượng | Medium | Bình luận |
+| [#14](https://github.com/angquoc/software-testing-2026-HW02-group/issues/14#issuecomment-7504154529) | FR-08 (phát hiện khi test FR-07) | FR07-T-06, FR07-E-01 | Checkout 200 nhưng giỏ không được xóa | Medium | Bình luận |
+
+Ghi chú:
+
+- Bug chỉ test case sinh viên tự thêm (AI bỏ sót) tìm ra: FR07-E-04 (#127), FR07-E-07 (#128). Hai issue này có label `ai: missed`. FR07-E-01, E-02, E-03, E-05 rơi vào lỗi mà test case AI sinh cũng tìm ra (T-05, T-06, T-09), nên #14, #67, #70 không gắn `ai: missed`.
+- Issue cũ đã thêm label `hw: HW06` và label kỹ thuật của test case tìm ra (`technique: state`, `technique: BVA`, `technique: security`). Giữ nguyên `platform: web` của issue gốc.
+- FR07-E-07: Phần kiểm quyền bị chặn vì `GET /api/admin/users` cho user thường vào ngay cả trước request (#125), nên không kết luận được giỏ có làm user lên quyền hay không.
+- `GET /api/products/2` trả `price` dạng chuỗi trong khi danh sách sản phẩm trả số (thấy lúc chạy thử). Lỗi thuộc API sản phẩm, ngoài FR-07, chưa báo.
+
 Ảnh trang Issues (lọc `hw: HW06`): `bugs/issues_HW06.png` (sinh viên chụp)
