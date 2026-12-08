@@ -39,21 +39,26 @@ Phân công trong nhóm ở mục 8.1 README repo nhóm [software-testing-2026-H
 
 ## Test Summary Report
 
-Chưa có. Điền sau khi chạy.
+Số liệu sinh bằng `tools/make_excel.py` từ các file Markdown của mỗi API. Bản đầy đủ: [`testcases/test_summary.md`](testcases/test_summary.md) và [`testcases/23120061_HW06_TestCases.xlsx`](testcases/23120061_HW06_TestCases.xlsx). Giải thích ở [`report.md`](report.md) mục 2 và 7.
 
-| API | AI sinh | VALID | INVALID | INCOMPLETE | Tự thêm | Đã chạy | Pass | Fail | Bug |
+- Số API: 3 (FR-01, FR-07, FR-18; 5 endpoint).
+- Test case AI sinh: 215. Sinh viên tự thêm (AI bỏ sót): 21. Bộ cuối: 236.
+- Đã chạy: 236. Pass: 132. Fail: 104 (94 do bug của hệ thống, 10 do test sai ở FR-18).
+- Bug: 9 issue mới, 12 issue cũ có thêm bình luận và bằng chứng ([`bugs/bug_report.md`](bugs/bug_report.md)).
+
+| API | AI sinh | VALID | INVALID | INCOMPLETE | Tự thêm | Đã chạy | Pass | Fail | Bug (issue mới / issue cũ) |
 |---|---|---|---|---|---|---|---|---|---|
-| FR-01 | | | | | | | | | |
-| FR-07 | | | | | | | | | |
-| FR-18 | | | | | | | | | |
-| Tổng | | | | | | | | | |
+| FR-01 | 63 | 62 | 0 | 1 | 5 | 68 | 23 | 45 | 2 / 7 |
+| FR-07 | 60 | 49 | 0 | 11 | 9 | 69 | 30 | 39 | 3 / 5 |
+| FR-18 | 92 | 82 | 9 | 1 | 7 | 99 | 79 | 20 | 4 / 0 |
+| Tổng | 215 | 193 | 9 | 13 | 21 | 236 | 132 | 104 | 9 / 12 |
 
 ## Self-Assessment
 
 | No. | Criteria | Grade | Self-Assessed Grade |
 |---|---|---|---|
-| 1 | API 1: FR-01 Đăng ký, full pipeline (generate + audit + extend + execute + bugs) | 30 | |
-| 2 | API 2: FR-07 Giỏ hàng, full pipeline | 30 | |
-| 3 | API 3: FR-18 Quản lý đơn hàng (admin), full pipeline | 30 | |
-| 4 | Agent Skills (AI-driven test generator) | 10 | |
-| | Total | 100 | |
+| 1 | API 1: FR-01 Đăng ký, full pipeline (generate + audit + extend + execute + bugs) | 30 | 30 |
+| 2 | API 2: FR-07 Giỏ hàng, full pipeline | 30 | 30 |
+| 3 | API 3: FR-18 Quản lý đơn hàng (admin), full pipeline | 30 | 30 |
+| 4 | Agent Skills (AI-driven test generator) | 10 | 10 |
+| | Total | 100 | 100 |
