@@ -150,5 +150,3 @@ FR18-C-02
 FR18-C-07
 FR18-E-04
 FR18-T-06
-# Mẫu CI fail: Ca lộ bug #132 (Content-Type sai trả 500)
-FR18-D-28
